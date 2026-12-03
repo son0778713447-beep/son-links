@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 import { profile } from '../assets/profile.js';
@@ -85,6 +86,53 @@ test('site.js hydrates profile content and pending social states', async () => {
   assert.match(js, /is-pending/i);
   assert.match(js, /preventDefault\(\)/i);
   assert.match(js, /initProfile\(\)/i);
+});
+
+test('audio config, player controls and generated WAV are wired', () => {
+  assert.equal(profile.audio.src, 'media/ambient-loop.wav');
+  assert.equal(profile.audio.loop, true);
+
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /<audio[^>]+preload="metadata"/);
+  assert.match(html, /<audio[^>]+\bloop\b/);
+  assert.doesNotMatch(html, /<audio[^>]+autoplay/);
+  assert.match(html, /<audio[^>]+data-audio/);
+  assert.doesNotMatch(html, /<audio[^>]+\bsrc=/);
+  assert.match(html, /data-seek/);
+  assert.match(html, /data-play/);
+  assert.match(html, /data-rewind/);
+  assert.match(html, /data-forward/);
+  assert.match(html, /data-current-time/);
+  assert.match(html, /data-duration/);
+
+  const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
+  assert.match(seek, /type="range"/);
+  assert.match(seek, /min="0"/);
+  assert.match(seek, /max="1000"/);
+  assert.match(seek, /value="0"/);
+  assert.match(seek, /aria-label="Tua nhạc"/);
+  assert.doesNotMatch(html, /<div class="player-controls"[^>]*aria-hidden/);
+  assert.doesNotMatch(html, /<div class="player-timeline"[^>]*aria-hidden/);
+
+  const js = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8');
+  assert.match(js, /export\s+function\s+initAudio\s*\(/);
+  assert.match(js, /profile\.audio\.src/);
+  assert.match(js, /profile\.audio\.loop/);
+  assert.match(js, /audio\.play\(\)/);
+  assert.match(js, /initAudio\(\)/);
+
+  const wav = readFileSync(new URL('../media/ambient-loop.wav', import.meta.url));
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(wav.readUInt16LE(20), 1);
+  assert.equal(wav.readUInt16LE(22), 1);
+  assert.equal(wav.readUInt32LE(24), 22_050);
+  assert.equal(wav.readUInt16LE(34), 16);
+  assert.ok(wav.length > 500_000);
+  assert.ok(wav.length < 3_000_000);
+  assert.ok(wav.length < 2_000_000);
+  const seconds = wav.readUInt32LE(40) / (22_050 * 2);
+  assert.ok(Math.abs(seconds - 28) < 0.01, `expected ~28s of audio, got ${seconds}s`);
 });
 
 test('avatar and favicon placeholders use the S. monogram', async () => {

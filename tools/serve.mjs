@@ -38,13 +38,34 @@ function resolveFilePath(requestUrl) {
   return filePath;
 }
 
-function sendText(response, statusCode, message, method = 'GET') {
+function sendText(response, statusCode, message, method = 'GET', extraHeaders = {}) {
   const body = Buffer.from(message, 'utf8');
   response.writeHead(statusCode, {
     'Content-Type': 'text/plain; charset=utf-8',
     'Content-Length': body.byteLength,
+    ...extraHeaders,
   });
   response.end(method === 'HEAD' ? undefined : body);
+}
+
+function parseRange(rangeHeader, size) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+
+  let start;
+  let end;
+  if (match[1] === '') {
+    const suffixLength = Number(match[2]);
+    if (suffixLength === 0) return { unsatisfiable: true };
+    start = Math.max(0, size - suffixLength);
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1);
+  }
+
+  if (start >= size || end < start) return { unsatisfiable: true };
+  return { start, end };
 }
 
 const server = createServer(async (request, response) => {
@@ -68,10 +89,44 @@ const server = createServer(async (request, response) => {
     }
 
     const body = await readFile(filePath);
-    response.writeHead(200, {
+    const headers = {
       'Content-Type': contentTypeFor(filePath),
-      'Content-Length': body.byteLength,
       'Cache-Control': 'no-store',
+      'Accept-Ranges': 'bytes',
+    };
+
+    if (request.headers.range) {
+      const range = parseRange(request.headers.range, body.byteLength);
+      if (!range) {
+        sendText(response, 416, 'Yêu cầu phạm vi không hợp lệ', request.method, {
+          'Content-Range': `bytes */${body.byteLength}`,
+          'Accept-Ranges': 'bytes',
+        });
+        return;
+      }
+      if (range.unsatisfiable) {
+        response.writeHead(416, {
+          ...headers,
+          'Content-Range': `bytes */${body.byteLength}`,
+          'Content-Length': 0,
+        });
+        response.end();
+        return;
+      }
+
+      const chunk = body.subarray(range.start, range.end + 1);
+      response.writeHead(206, {
+        ...headers,
+        'Content-Range': `bytes ${range.start}-${range.end}/${body.byteLength}`,
+        'Content-Length': chunk.byteLength,
+      });
+      response.end(request.method === 'HEAD' ? undefined : chunk);
+      return;
+    }
+
+    response.writeHead(200, {
+      ...headers,
+      'Content-Length': body.byteLength,
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {

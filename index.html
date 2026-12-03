@@ -148,28 +148,63 @@
           <p class="player-kicker">Nhạc nền</p>
           <h2 class="player-title" data-audio-title>Midnight Signal</h2>
           <p class="player-artist" data-audio-artist>Sơn Links · ambient placeholder</p>
-          <div class="player-timeline" aria-hidden="true">
-            <span class="player-bar"><span class="player-bar-fill"></span></span>
-            <span class="player-time"><span>0:00</span><span>--:--</span></span>
+          <div class="player-timeline">
+            <input
+              class="player-seek"
+              type="range"
+              data-seek
+              min="0"
+              max="1000"
+              value="0"
+              step="1"
+              aria-label="Tua nhạc"
+            />
+            <span class="player-time">
+              <span data-current-time>0:00</span>
+              <span data-duration>--:--</span>
+            </span>
           </div>
-          <div class="player-controls" aria-hidden="true">
-            <span class="player-btn">
+          <div class="player-controls">
+            <button
+              class="player-btn"
+              type="button"
+              data-rewind
+              aria-label="Tua lại 10 giây"
+              title="Tua lại 10 giây"
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M11 6 5 12l6 6V6zM19 6l-6 6 6 6V6z" fill="currentColor" />
               </svg>
-            </span>
-            <span class="player-btn player-btn--play">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            </button>
+            <button
+              class="player-btn player-btn--play"
+              type="button"
+              data-play
+              aria-label="Phát nhạc"
+              aria-pressed="false"
+              title="Phát nhạc"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon-play>
                 <path d="M8 5.5v13l10-6.5-10-6.5z" fill="currentColor" />
               </svg>
-            </span>
-            <span class="player-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-icon-pause hidden>
+                <path d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z" fill="currentColor" />
+              </svg>
+            </button>
+            <button
+              class="player-btn"
+              type="button"
+              data-forward
+              aria-label="Tua tới 10 giây"
+              title="Tua tới 10 giây"
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <path d="M13 6v12l6-6-6-6zM5 6v12l6-6-6-6z" fill="currentColor" />
               </svg>
-            </span>
+            </button>
           </div>
         </div>
+        <audio data-audio preload="metadata" loop></audio>
       </section>
 
       <p class="sr-only" role="status" aria-live="polite" data-social-status></p>

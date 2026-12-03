@@ -2,6 +2,10 @@ import { profile } from './profile.js';
 
 const PENDING_LABEL = 'Đang cập nhật';
 const PENDING_MESSAGE = 'đang cập nhật';
+const PLAY_LABEL = 'Phát nhạc';
+const PAUSE_LABEL = 'Tạm dừng nhạc';
+const SEEK_MAX = 1000;
+const SKIP_SECONDS = 10;
 const guardedControls = new WeakSet();
 
 function setText(root, selector, value) {
@@ -100,8 +104,126 @@ export function initProfile() {
   if (year) year.textContent = String(new Date().getFullYear());
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initProfile, { once: true });
-} else {
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
+  const wholeSeconds = Math.floor(seconds);
+  const minutes = Math.floor(wholeSeconds / 60);
+  const remainder = wholeSeconds % 60;
+  return `${minutes}:${String(remainder).padStart(2, '0')}`;
+}
+
+export function initAudio() {
+  const audio = document.querySelector('[data-audio]');
+  if (!audio) return;
+
+  const player = audio.closest('[data-player]') ?? document;
+  const seek = player.querySelector('[data-seek]');
+  const currentTimeLabel = player.querySelector('[data-current-time]');
+  const durationLabel = player.querySelector('[data-duration]');
+  const playButton = player.querySelector('[data-play]');
+  const rewindButton = player.querySelector('[data-rewind]');
+  const forwardButton = player.querySelector('[data-forward]');
+  const soundButton = document.querySelector('[data-audio-toggle]');
+  const playIcon = playButton?.querySelector('[data-icon-play]');
+  const pauseIcon = playButton?.querySelector('[data-icon-pause]');
+  const toggleButtons = [soundButton, playButton].filter(Boolean);
+
+  audio.src = profile.audio.src;
+  audio.loop = profile.audio.loop === true;
+
+  function knownDuration() {
+    return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+  }
+
+  function syncTime() {
+    const duration = knownDuration();
+    const ratio = duration > 0 ? Math.min(1, Math.max(0, audio.currentTime / duration)) : 0;
+    const currentText = formatTime(audio.currentTime);
+    const durationText = duration > 0 ? formatTime(duration) : '--:--';
+
+    if (currentTimeLabel) currentTimeLabel.textContent = currentText;
+    if (durationLabel) durationLabel.textContent = durationText;
+
+    if (seek) {
+      seek.value = String(Math.round(ratio * SEEK_MAX));
+      seek.style.setProperty('--seek-progress', `${(ratio * 100).toFixed(2)}%`);
+      seek.setAttribute('aria-valuetext', currentText);
+    }
+  }
+
+  function syncPlayState() {
+    const playing = !audio.paused;
+    const label = playing ? PAUSE_LABEL : PLAY_LABEL;
+
+    for (const button of toggleButtons) {
+      button.setAttribute('aria-label', label);
+      button.setAttribute('aria-pressed', String(playing));
+      button.setAttribute('title', label);
+    }
+
+    if (playIcon) playIcon.hidden = playing;
+    if (pauseIcon) pauseIcon.hidden = !playing;
+  }
+
+  async function togglePlayback() {
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        // A blocked play() leaves the controls in the paused state below.
+      }
+    } else {
+      audio.pause();
+    }
+    syncPlayState();
+  }
+
+  function seekTo(seconds) {
+    const duration = knownDuration();
+    if (duration <= 0) return;
+    audio.currentTime = Math.min(duration, Math.max(0, seconds));
+    syncTime();
+  }
+
+  for (const button of toggleButtons) {
+    button.addEventListener('click', togglePlayback);
+  }
+
+  if (seek) {
+    seek.addEventListener('input', () => {
+      const duration = knownDuration();
+      if (duration <= 0) return;
+      audio.currentTime = (Number(seek.value) / SEEK_MAX) * duration;
+      syncTime();
+    });
+  }
+
+  if (rewindButton) {
+    rewindButton.addEventListener('click', () => seekTo(audio.currentTime - SKIP_SECONDS));
+  }
+
+  if (forwardButton) {
+    forwardButton.addEventListener('click', () => seekTo(audio.currentTime + SKIP_SECONDS));
+  }
+
+  audio.addEventListener('loadedmetadata', syncTime);
+  audio.addEventListener('durationchange', syncTime);
+  audio.addEventListener('timeupdate', syncTime);
+  audio.addEventListener('play', syncPlayState);
+  audio.addEventListener('pause', syncPlayState);
+  audio.addEventListener('ended', syncPlayState);
+
+  syncTime();
+  syncPlayState();
+}
+
+function boot() {
   initProfile();
+  initAudio();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot, { once: true });
+} else {
+  boot();
 }
