@@ -147,7 +147,8 @@ export function initAudio() {
     if (seek) {
       seek.value = String(Math.round(ratio * SEEK_MAX));
       seek.style.setProperty('--seek-progress', `${(ratio * 100).toFixed(2)}%`);
-      seek.setAttribute('aria-valuetext', currentText);
+      seek.setAttribute('aria-valuetext', `${currentText} / ${durationText}`);
+      seek.disabled = duration <= 0;
     }
   }
 

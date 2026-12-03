@@ -144,3 +144,46 @@ test('avatar and favicon placeholders use the S. monogram', async () => {
   assert.match(favicon, /<rect[^>]*\brx=/i);
   assert.match(favicon, />S<tspan[^>]*>\.<\/tspan>/i);
 });
+
+test('styles.css ships final motion, responsive and accessibility polish', async () => {
+  const css = await readFile(new URL('../assets/styles.css', import.meta.url), 'utf8');
+
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
+  assert.match(css, /overflow-x:\s*(clip|hidden)/i);
+  assert.match(css, /@media\s*\(max-width:\s*430px\)/i);
+  assert.match(css, /:focus-visible/i);
+  assert.doesNotMatch(css, /cursor:\s*url\(/i);
+
+  assert.match(css, /@keyframes\s+[a-z-]*aurora[a-z-]*/i);
+  assert.match(css, /@keyframes\s+[a-z-]*twinkle[a-z-]*/i);
+  assert.match(css, /@keyframes\s+[a-z-]*(rise|enter)[a-z-]*/i);
+  assert.match(css, /animation-duration:\s*0\.01ms/i);
+  assert.match(css, /\.player-btn\s*\{[^}]*\bwidth:\s*44px/i);
+  assert.match(css, /\.player-btn\s*\{[^}]*\bheight:\s*44px/i);
+});
+
+test('index.html includes skip navigation, labeled socials and an initially locked seek', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.match(html, /<a[^>]*class="skip"[^>]*href="#main"/i);
+  assert.match(html, /<nav[^>]*class="socials"[^>]*aria-label="[^"]+"/i);
+  assert.match(html, /<main[^>]*id="main"[^>]*tabindex="-1"/i);
+
+  const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
+  assert.match(seek, /\bdisabled\b/i);
+  assert.match(seek, /aria-valuetext="0:00 \/ --:--"/i);
+});
+
+test('player seek unlocks with duration-aware aria text and Vietnamese artist copy', async () => {
+  const js = await readFile(new URL('../assets/site.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.match(js, /seek\.disabled\s*=\s*duration\s*<=\s*0/);
+  assert.match(js, /\$\{currentText\}\s*\/\s*\$\{durationText\}/);
+
+  const artist = html.match(/<p[^>]*class="player-artist"[^>]*>([^<]*)<\/p>/i)?.[1]?.trim();
+  assert.ok(artist, 'missing player artist fallback');
+  assert.doesNotMatch(artist, /ambient placeholder/i);
+  assert.doesNotMatch(profile.audio.artist, /ambient placeholder/i);
+  assert.match(profile.audio.artist, /tạm/i);
+});

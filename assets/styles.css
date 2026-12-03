@@ -31,7 +31,7 @@
   --muted: #9db4cc;
   --muted-bright: #b9cbe0;
   --glass: rgba(255, 255, 255, 0.1);
-  --glass-strong: rgba(8, 18, 38, 0.58);
+  --glass-strong: rgba(5, 12, 28, 0.72);
   --border: rgba(0, 200, 255, 0.28);
   --radius: 22px;
   --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -51,6 +51,8 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden;
+  overflow-x: clip;
   font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 16px;
   color: var(--text);
@@ -59,16 +61,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-body::before,
-body::after {
-  content: "";
+.backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-}
-
-body::before {
   background:
     radial-gradient(ellipse at 50% 44%, transparent 36%, rgba(2, 4, 11, 0.58) 100%),
     radial-gradient(circle at 50% -12%, rgba(0, 200, 255, 0.22), transparent 36%),
@@ -78,12 +76,117 @@ body::before {
     linear-gradient(180deg, #07142c 0%, #040713 46%, var(--bg-deep) 100%);
 }
 
-body::after {
-  background-image: radial-gradient(rgba(142, 226, 255, 0.4) 1px, transparent 1.2px);
-  background-size: 26px 26px;
-  opacity: 0.18;
-  -webkit-mask-image: radial-gradient(ellipse at 50% 32%, #000 0%, rgba(0, 0, 0, 0.5) 48%, transparent 82%);
-  mask-image: radial-gradient(ellipse at 50% 32%, #000 0%, rgba(0, 0, 0, 0.5) 48%, transparent 82%);
+.backdrop-aurora {
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(ellipse 42% 36% at 30% 30%, rgba(0, 200, 255, 0.22), transparent 70%),
+    radial-gradient(ellipse 38% 34% at 72% 60%, rgba(28, 92, 255, 0.24), transparent 72%),
+    radial-gradient(ellipse 46% 30% at 50% 86%, rgba(0, 200, 255, 0.12), transparent 74%);
+  animation: aurora-drift 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.backdrop-aurora::before,
+.backdrop-aurora::after {
+  content: "";
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(42px);
+  opacity: 0.5;
+}
+
+.backdrop-aurora::before {
+  top: 6%;
+  left: 2%;
+  background: radial-gradient(circle, rgba(0, 200, 255, 0.34), transparent 68%);
+  animation: aurora-drift-b 52s ease-in-out infinite alternate;
+}
+
+.backdrop-aurora::after {
+  right: 0;
+  bottom: 4%;
+  background: radial-gradient(circle, rgba(28, 92, 255, 0.32), transparent 68%);
+  animation: aurora-drift-c 46s ease-in-out infinite alternate;
+}
+
+.backdrop-stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(190, 238, 255, 0.55) 1px, transparent 1.3px),
+    radial-gradient(rgba(120, 220, 255, 0.35) 1.2px, transparent 1.6px);
+  background-size: 27px 27px, 71px 71px;
+  background-position: 0 0, 13px 29px;
+  opacity: 0.28;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 34%, #000 0%, rgba(0, 0, 0, 0.55) 52%, transparent 86%);
+  mask-image: radial-gradient(ellipse at 50% 34%, #000 0%, rgba(0, 0, 0, 0.55) 52%, transparent 86%);
+  animation: star-twinkle 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(1.5%, 1.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes aurora-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(6%, -4%, 0) scale(1.12);
+  }
+}
+
+@keyframes aurora-drift-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+
+  to {
+    transform: translate3d(-5%, 4%, 0) scale(1);
+  }
+}
+
+@keyframes star-twinkle {
+  from {
+    opacity: 0.18;
+  }
+
+  to {
+    opacity: 0.36;
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes avatar-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
 }
 
 ::selection {
@@ -226,6 +329,7 @@ main {
     0 0 60px rgba(0, 200, 255, 0.08);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   backdrop-filter: blur(18px) saturate(140%);
+  animation: card-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .card::before {
@@ -261,6 +365,7 @@ main {
   box-shadow:
     0 0 0 1px rgba(0, 200, 255, 0.35),
     0 0 32px rgba(0, 200, 255, 0.32);
+  animation: avatar-float 6s ease-in-out 0.7s infinite;
 }
 
 .avatar::after {
@@ -385,9 +490,13 @@ h1::after {
 .social.is-pending {
   color: #cfe7f4;
   cursor: not-allowed;
-  opacity: 0.42;
+  opacity: 0.55;
   filter: saturate(0.5);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.social.is-pending:focus-visible {
+  opacity: 0.9;
 }
 
 .social.is-pending:hover {
@@ -429,7 +538,7 @@ h1::after {
   padding: 16px;
   background:
     linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(0, 200, 255, 0.06)),
-    rgba(8, 18, 38, 0.58);
+    rgba(5, 12, 28, 0.72);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow:
@@ -437,6 +546,7 @@ h1::after {
     0 18px 40px rgba(0, 0, 0, 0.35);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
+  animation: card-rise 620ms cubic-bezier(0.22, 0.61, 0.36, 1) 120ms both;
 }
 
 .player-art {
@@ -501,7 +611,7 @@ h1::after {
 .player-seek {
   --seek-progress: 0%;
   width: 100%;
-  height: 18px;
+  height: 32px;
   margin: 0;
   padding: 0;
   cursor: pointer;
@@ -509,6 +619,11 @@ h1::after {
   background: transparent;
   -webkit-appearance: none;
   appearance: none;
+}
+
+.player-seek:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .player-seek::-webkit-slider-runnable-track {
@@ -523,9 +638,9 @@ h1::after {
 }
 
 .player-seek::-webkit-slider-thumb {
-  width: 12px;
-  height: 12px;
-  margin-top: -4px;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
   background: #e8fcff;
   border: 2px solid rgba(0, 200, 255, 0.95);
   border-radius: 50%;
@@ -545,8 +660,8 @@ h1::after {
 }
 
 .player-seek::-moz-range-thumb {
-  width: 8px;
-  height: 8px;
+  width: 12px;
+  height: 12px;
   background: #e8fcff;
   border: 2px solid rgba(0, 200, 255, 0.95);
   border-radius: 50%;
@@ -577,8 +692,8 @@ h1::after {
 .player-btn {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: #dff8ff;
   cursor: pointer;
@@ -604,8 +719,8 @@ h1::after {
 }
 
 .player-btn--play {
-  width: 38px;
-  height: 38px;
+  width: 48px;
+  height: 48px;
   background: linear-gradient(145deg, rgba(0, 200, 255, 0.35), rgba(0, 200, 255, 0.12));
   border-color: rgba(0, 200, 255, 0.5);
   box-shadow: 0 0 18px rgba(0, 200, 255, 0.2);
@@ -618,8 +733,8 @@ h1::after {
 }
 
 .player-btn svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
 }
 
 .player-btn svg[hidden] {
@@ -667,5 +782,34 @@ h1::after {
     width: 56px;
     height: 56px;
     font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card,
+  .player,
+  .avatar,
+  .backdrop-aurora,
+  .backdrop-aurora::before,
+  .backdrop-aurora::after,
+  .backdrop-stars {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .social:hover,
+  .social:active,
+  .sound:active,
+  .player-btn:active {
+    transform: none !important;
   }
 }

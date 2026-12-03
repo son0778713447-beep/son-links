@@ -20,6 +20,11 @@
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-aurora"></div>
+      <div class="backdrop-stars"></div>
+    </div>
+
     <a class="skip" href="#main">Bỏ qua điều hướng</a>
 
     <header class="topbar">
@@ -147,7 +152,7 @@
         <div class="player-body">
           <p class="player-kicker">Nhạc nền</p>
           <h2 class="player-title" data-audio-title>Midnight Signal</h2>
-          <p class="player-artist" data-audio-artist>Sơn Links · ambient placeholder</p>
+          <p class="player-artist" data-audio-artist>Sơn Links · nhạc nền tạm</p>
           <div class="player-timeline">
             <input
               class="player-seek"
@@ -158,6 +163,8 @@
               value="0"
               step="1"
               aria-label="Tua nhạc"
+              aria-valuetext="0:00 / --:--"
+              disabled
             />
             <span class="player-time">
               <span data-current-time>0:00</span>

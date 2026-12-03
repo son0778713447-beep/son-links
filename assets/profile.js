@@ -9,7 +9,7 @@ export const profile = {
   audio: {
     src: 'media/ambient-loop.wav',
     title: 'Midnight Signal',
-    artist: 'Sơn Links · ambient placeholder',
+    artist: 'Sơn Links · nhạc nền tạm',
     loop: true,
   },
   socials: [
