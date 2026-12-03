@@ -40,8 +40,9 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 - Decoration: `assets/avatar-decoration.png` (asset gốc của reference).
 - Nhạc: **playlist 6 track**. Track 1 là track gốc của reference (URL remote); năm track
   còn lại là MP3 local `assets/music/*.mp3`. Mỗi track có `src`, `title`, `artist`, `lang`.
-  **Tự phát khi mở trang** với fallback một lần `pointerdown`/`keydown` khi trình duyệt
-  chặn autoplay.
+  **Tự phát khi mở trang** khi trình duyệt cho phép; chỉ `NotAllowedError` mới bật
+  fallback một lần `pointerdown`/`keydown`. Lỗi media tự bỏ qua track lỗi, tối đa một
+  vòng playlist rồi dừng paused.
 - Bìa player: `assets/cover.mp4` (video Silver Wolf do người dùng cung cấp, 256×256,
   11,4 giây, không tiếng, lặp lại) + `assets/cover-poster.webp` làm poster.
 
@@ -161,16 +162,21 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 - Bấm/chạm bất kỳ đâu / `Enter`/`Space`/`Escape`: chống đóng hai lần, class `is-leaving`
   (fade+scale-out ~220ms), `intro.close()`, `audio.play()` **ngay trong cử chỉ**, focus về
   `main` (`tabindex=-1`, `preventScroll`); `cancel` Escape `preventDefault`; không hiện lại;
-  không lưu storage; không chặn nút loa. Nhạc **tự phát khi mở trang** (`autoplay`); khi có
-  gate, không `attemptAutoplay()` lúc tải, chờ cử chỉ đóng gate; `audio.play()` trong cử chỉ
-  phát ngay; nếu `showModal` không khả dụng/ném lỗi hoặc không có gate → `attemptAutoplay()`;
-  nếu `audio.play()` sau gate bị từ chối → listener một lần `pointerdown`/`keydown`
-  (`unlockAutoplay`, trừ `[data-play]`) lưới an toàn, gỡ khi phát được, không tự phát lại
-  sau khi dừng; không vượt qua chính sách autoplay.
+  không lưu storage; không chặn nút loa. JS **không** gọi `attemptAutoplay()` lúc tải khi
+  gate hiển thị, chờ cử chỉ đóng gate; gate là lớp UX, **không** phải khóa âm thanh cứng:
+  `autoplay` vẫn có trong markup nên trình duyệt với chính sách dễ dãi có thể phát trước
+  khi đóng gate; không thể vượt qua chính sách autoplay của trình duyệt. `audio.play()`
+  trong cử chỉ phát ngay; nếu `showModal` không khả dụng/ném lỗi hoặc không có gate →
+  `attemptAutoplay()`; nếu `audio.play()` sau gate bị từ chối bởi autoplay policy
+  (`NotAllowedError`) → listener một lần `pointerdown`/`keydown` (`unlockAutoplay`, trừ
+  `[data-play]`) lưới an toàn, gỡ khi phát được, không tự phát lại sau khi dừng.
 - Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, **Bài trước/Bài
   tiếp theo** (chuyển track, không còn tua ±10 giây); **auto-advance** hết track → track
   kế + **wrap**; tiêu đề `title · artist` + `lang` cập nhật; `<audio ... autoplay
   preload="metadata">` không `loop` attribute, JS set `audio.loop`.
+- **Lỗi media** (`error`): tự bỏ qua track lỗi sang track kế (wrap), tối đa một vòng
+  playlist rồi dừng paused; không timer/retry vô hạn. Chỉ `NotAllowedError` mới bật
+  listener mở khóa autoplay; lỗi media gỡ listener này và không gọi `play()` sau lỗi.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.
 - Bàn phím: skip link, focus ring, Enter/Space trên button, arrow keys trên seek.

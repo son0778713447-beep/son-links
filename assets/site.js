@@ -90,7 +90,7 @@ export function initProfile() {
   setText(root, '[data-profile-name]', profile.name);
   setText(root, '[data-profile-bio]', profile.bio);
   setText(root, '[data-profile-location]', profile.location);
-  setText(root, '[data-audio-title]', profile.audio.tracks[0].title);
+  setText(root, '[data-audio-title]', profile.audio?.tracks?.[0]?.title ?? '');
 
   const avatar = root.querySelector('[data-profile-avatar]');
   if (avatar) {
@@ -280,6 +280,27 @@ export function initAudio() {
     if (play) audio.play().catch(() => {});
   }
 
+  // ---- Media error recovery: skip a broken track, but never loop forever ----
+  let gateOpen = false;
+  let consecutiveTrackErrors = 0;
+
+  audio.addEventListener('error', () => {
+    if (!audio.error || !tracks.length) return;
+
+    disarmAutoplayUnlock();
+    syncPlayState();
+
+    consecutiveTrackErrors += 1;
+    if (consecutiveTrackErrors >= tracks.length) {
+      // Every track failed in one pass; stop and leave the player paused.
+      consecutiveTrackErrors = 0;
+      return;
+    }
+
+    // Do not start playback behind the intro gate; after it closes, play.
+    loadTrack(trackIndex + 1, { play: !gateOpen });
+  });
+
   // ---- Autoplay with one-time gesture fallback ----
   let autoplayArmed = false;
 
@@ -305,6 +326,11 @@ export function initAudio() {
       return;
     }
 
+    if (audio.error) {
+      disarmAutoplayUnlock();
+      return;
+    }
+
     let playback;
     try {
       playback = audio.play();
@@ -319,17 +345,23 @@ export function initAudio() {
     }
   }
 
+  function isAutoplayBlocked(error) {
+    return error?.name === 'NotAllowedError';
+  }
+
   function attemptAutoplay() {
     let playback;
     try {
       playback = audio.play();
-    } catch {
-      armAutoplayUnlock();
+    } catch (error) {
+      if (isAutoplayBlocked(error)) armAutoplayUnlock();
       return;
     }
 
     if (playback && typeof playback.catch === 'function') {
-      playback.catch(() => armAutoplayUnlock());
+      playback.catch((error) => {
+        if (isAutoplayBlocked(error)) armAutoplayUnlock();
+      });
     }
   }
 
@@ -401,10 +433,13 @@ export function initAudio() {
   }
 
   // previous / next track (wrap around); no ±10s skip
-  prevButton.addEventListener('click', () => loadTrack(trackIndex - 1, { play: true }));
-  nextButton.addEventListener('click', () => loadTrack(trackIndex + 1, { play: true }));
+  prevButton?.addEventListener('click', () => loadTrack(trackIndex - 1, { play: true }));
+  nextButton?.addEventListener('click', () => loadTrack(trackIndex + 1, { play: true }));
 
-  audio.addEventListener('loadedmetadata', syncTime);
+  audio.addEventListener('loadedmetadata', () => {
+    consecutiveTrackErrors = 0;
+    syncTime();
+  });
   audio.addEventListener('durationchange', syncTime);
   audio.addEventListener('timeupdate', syncTime);
   audio.addEventListener('play', syncPlayState);
@@ -438,6 +473,7 @@ export function initAudio() {
   function dismissIntro() {
     if (!intro || introDismissed) return;
     introDismissed = true;
+    gateOpen = false;
 
     // `audio.play()` inside the real user gesture.
     attemptAutoplay();
@@ -460,6 +496,7 @@ export function initAudio() {
   }
 
   if (introShown) {
+    gateOpen = true;
     intro.addEventListener('click', dismissIntro);
     intro.addEventListener('cancel', (event) => {
       event.preventDefault();

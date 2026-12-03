@@ -134,7 +134,7 @@ test('local personal assets exist and old placeholders are gone', () => {
   }
 });
 
-test('index.html clones the reference shell without the entry gate', async () => {
+test('index.html builds the profile shell and the intro gate', async () => {
   const html = await readFile(localFile('index.html'), 'utf8');
 
   assert.match(html, /<html[^>]*\blang="vi"/i);
@@ -497,6 +497,25 @@ test('site.js hydrates content, pauses video for reduced motion and controls aud
   assert.match(js, /showModal/);
   assert.match(js, /initAudio\(\)/);
   assert.match(js, /seek\.disabled\s*=\s*duration\s*<=\s*0/);
+
+  // media-error recovery and hardening
+  assert.match(js, /addEventListener\(['"]error['"]/);
+  assert.match(js, /NotAllowedError/);
+  assert.match(js, /profile\.audio\?\.tracks\?\.\[0\]\?\.title/);
+  assert.match(js, /prevButton\?\.addEventListener/);
+  assert.match(js, /nextButton\?\.addEventListener/);
+  assert.match(js, /consecutiveTrackErrors/);
+});
+
+test('audio media errors skip the broken track with a bounded pass', async () => {
+  const js = await readFile(localFile('assets/site.js'), 'utf8');
+
+  assert.match(js, /audio\.addEventListener\(['"]error['"]/);
+  assert.match(js, /consecutiveTrackErrors\s*\+=\s*1/);
+  assert.match(js, /consecutiveTrackErrors\s*>=\s*tracks\.length/);
+  assert.match(js, /loadTrack\(trackIndex\s*\+\s*1,\s*\{\s*play:/);
+  assert.match(js, /if\s*\(audio\.error\)\s*\{[\s\S]*?disarmAutoplayUnlock\(\)/);
+  assert.match(js, /if\s*\(isAutoplayBlocked\(error\)\)\s*armAutoplayUnlock\(\)/);
 });
 
 test('server and package support the clone assets', async () => {
