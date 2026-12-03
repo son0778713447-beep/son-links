@@ -12,7 +12,7 @@ Khác reference:
 - Không có màn hình “click to enter” kiểu corporate; thay vào đó là màn hình chào
   (intro gate) toàn màn hình dễ thương — xem mục 6.
 - Dùng tên, bio, vị trí và portfolio của Sơn.
-- Hàng icon có Facebook, Discord, Zalo, Steam, GitHub, Email.
+- Hàng icon có Facebook, Discord, TikTok, Zalo, Steam, GitHub, Email.
 - Không hiển thị số lượt xem giả; góc dưới card là vị trí, số lượt xem **thật** từ
   Abacus, và link `Hồ sơ ↗`; bộ đếm ẩn khi không lấy được.
 - Giữ skip link, focus ring và `prefers-reduced-motion` dù reference không có.
@@ -29,7 +29,8 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 - Vị trí: **Nha Trang, Việt Nam**
 - Portfolio: `https://son0778713447-beep.github.io/cv/`, nhãn **Hồ sơ ↗**
 - Social (link live, thứ tự): Facebook `https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN`,
-  Discord `https://discord.com/users/656866942581473280`, Zalo `https://zalo.me/0389078582`,
+  Discord `https://discord.com/users/656866942581473280`, TikTok
+  `https://www.tiktok.com/@son290620050`, Zalo `https://zalo.me/0389078582`,
   Steam `https://steamcommunity.com/profiles/76561199576549086`, GitHub
   `https://github.com/son0778713447-beep`, Email `mailto:son.nt.65cntt@ntu.edu.vn`.
 - Lượt xem: Abacus `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`,
@@ -77,8 +78,10 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   + `letter-spacing: -0.01em`; phần còn lại trang theo stack body.
 - Bio: `19px`, weight `570`, line-height `26px`, màu `#00c8ff`, max-width `432px` desktop;
   cách tên `5px`.
-- Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
-  `#7b7bff` + glow xanh; tất cả sáu icon là link live.
+- Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở `max-width:
+  370px`); ở `max-width: 359px` icon co còn `32×32` và gap `6px` để bảy icon vừa một
+  hàng trong bề rộng nội dung card `320px`; màu `#7b7bff` + glow xanh; tất cả bảy icon
+  là link live.
 - Nút Zalo dùng logo **Simple Icons Zalo wordmark** (`fill="currentColor"`, không nền).
 - Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí + bộ đếm lượt xem
   gói trong nhóm trái `.meta-left` (`inline-flex`, `align-items: center`, `gap: 7px`,
@@ -219,6 +222,6 @@ E:\son-links\
 - Video nền chạy, bìa player lặp lại, decoration và tên có motion.
 - Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
 - Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek hoạt động; **Bài trước/Bài tiếp theo** chuyển track + auto-advance + wrap; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
-- Sáu social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
+- Bảy social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
 - Console không lỗi; request local không 404.
 - So screenshot với reference tại 390×844 và 1440×900.

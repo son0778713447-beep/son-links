@@ -31,14 +31,15 @@ test('profile uses Sơn identity, the personal avatar and the animated cover', (
   assert.equal(profile.audio.loop, true);
 });
 
-test('socials list six live links in order', () => {
+test('socials list seven live links in order', () => {
   assert.deepEqual(profile.socials.map((s) => s.id), [
-    'facebook', 'discord', 'zalo', 'steam', 'github', 'email',
+    'facebook', 'discord', 'tiktok', 'zalo', 'steam', 'github', 'email',
   ]);
 
   const byId = Object.fromEntries(profile.socials.map((s) => [s.id, s]));
   assert.equal(byId.facebook.url, 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN');
   assert.equal(byId.discord.url, 'https://discord.com/users/656866942581473280');
+  assert.equal(byId.tiktok.url, 'https://www.tiktok.com/@son290620050');
   assert.equal(byId.zalo.url, 'https://zalo.me/0389078582');
   assert.equal(byId.steam.url, 'https://steamcommunity.com/profiles/76561199576549086');
   assert.equal(byId.github.url, 'https://github.com/son0778713447-beep');
@@ -230,7 +231,7 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(seek, /\bdisabled\b/i);
 });
 
-test('six social controls are live links with no pending markers', async () => {
+test('seven social controls are live links with no pending markers', async () => {
   const html = await readFile(localFile('index.html'), 'utf8');
 
   assert.equal((html.match(/\bdata-social="/g) ?? []).length, profile.socials.length);
@@ -245,7 +246,7 @@ test('six social controls are live links with no pending markers', async () => {
     assert.match(control, /<svg[^>]*\bfocusable="false"/i);
     assert.match(control, /\shref="[^"]+"/i, `social ${social.id} missing href`);
 
-    // no pending markers remain on any of the six
+    // no pending markers remain on any of the seven
     assert.doesNotMatch(control, /is-pending/i);
     assert.doesNotMatch(control, /aria-disabled/i);
     assert.doesNotMatch(control, /\brole="link"/i);
@@ -253,16 +254,17 @@ test('six social controls are live links with no pending markers', async () => {
     assert.doesNotMatch(control, /title="Đang cập nhật"/i);
   }
 
-  // the four external links open in a new tab safely
-  for (const id of ['facebook', 'discord', 'zalo', 'steam']) {
+  // the five external links open in a new tab safely
+  for (const id of ['facebook', 'discord', 'tiktok', 'zalo', 'steam']) {
     const control = socialControl(html, id);
     assert.match(control, /target="_blank"/i, `${id} target`);
     assert.match(control, /rel="noopener noreferrer"/i, `${id} rel`);
   }
 
-  // exact URLs on the six controls
+  // exact URLs on the seven controls
   assert.match(socialControl(html, 'facebook'), /href="https:\/\/www\.facebook\.com\/nguyen\.truong\.son\.33058\?locale=vi_VN"/i);
   assert.match(socialControl(html, 'discord'), /href="https:\/\/discord\.com\/users\/656866942581473280"/i);
+  assert.match(socialControl(html, 'tiktok'), /href="https:\/\/www\.tiktok\.com\/@son290620050"/i);
   assert.match(socialControl(html, 'zalo'), /href="https:\/\/zalo\.me\/0389078582"/i);
   assert.match(socialControl(html, 'steam'), /href="https:\/\/steamcommunity\.com\/profiles\/76561199576549086"/i);
   assert.match(socialControl(html, 'github'), /href="https:\/\/github\.com\/son0778713447-beep"/i);
@@ -276,7 +278,8 @@ test('six social controls are live links with no pending markers', async () => {
 
   const zaloPath = socialControl(html, 'zalo').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
   assert.ok(zaloPath.startsWith('M12.49 10.2722'), 'Zalo wordmark path');
-  assert.doesNotMatch(socialControl(html, 'zalo'), /<circle/i, 'old chat-bubble Zalo icon');
+  const tiktokPath = socialControl(html, 'tiktok').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
+  assert.ok(tiktokPath.startsWith('M12.525.02'), 'TikTok logo path');
 });
 
 test('meta portfolio link is labelled Hồ sơ ↗', async () => {
@@ -437,6 +440,13 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /:focus-visible/i);
   assert.match(css, /@media\s*\(max-width:\s*640px\)/i);
   assert.match(css, /@media\s*\(max-width:\s*370px\)/i);
+
+  const compactStart = css.indexOf('@media (max-width: 359px)');
+  assert.ok(compactStart >= 0, 'missing max-width: 359px block');
+  const compactEnd = css.indexOf('@media (pointer: fine)', compactStart);
+  const compact = css.slice(compactStart, compactEnd > compactStart ? compactEnd : undefined);
+  assert.match(compact, /\.socials\s*\{[^}]*gap:\s*6px/i);
+  assert.match(compact, /\.social,\s*\.social svg\s*\{[^}]*width:\s*32px;\s*height:\s*32px/i);
 
   assert.doesNotMatch(css, /be-vietnam-pro-/i);
   assert.doesNotMatch(css, /aurora/i);

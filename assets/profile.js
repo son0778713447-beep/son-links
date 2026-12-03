@@ -54,6 +54,7 @@ export const profile = {
   socials: [
     { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN' },
     { id: 'discord', label: 'Discord', url: 'https://discord.com/users/656866942581473280' },
+    { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@son290620050' },
     { id: 'zalo', label: 'Zalo', url: 'https://zalo.me/0389078582' },
     { id: 'steam', label: 'Steam', url: 'https://steamcommunity.com/profiles/76561199576549086' },
     { id: 'github', label: 'GitHub', url: 'https://github.com/son0778713447-beep' },
