@@ -77,6 +77,7 @@ không phải dependency mới.
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
   `#7b7bff` + glow xanh; tất cả sáu icon là link live.
+- Nút Zalo dùng logo **Simple Icons Zalo wordmark** (`fill="currentColor"`, không nền).
 - Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí bên trái, bộ đếm
   lượt xem `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,
   `tabular-nums`, `--accent-soft`, `hidden` khi không có dữ liệu, `aria-label`/`title`

@@ -270,6 +270,10 @@ test('six social controls are live links with no pending markers', async () => {
   assert.ok(discordPath.startsWith('M20.317 4.3698'), 'Discord logo path');
   const steamPath = socialControl(html, 'steam').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
   assert.ok(steamPath.startsWith('M11.979 0C5.678'), 'Steam logo path');
+
+  const zaloPath = socialControl(html, 'zalo').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
+  assert.ok(zaloPath.startsWith('M12.49 10.2722'), 'Zalo wordmark path');
+  assert.doesNotMatch(socialControl(html, 'zalo'), /<circle/i, 'old chat-bubble Zalo icon');
 });
 
 test('meta portfolio link is labelled Hồ sơ ↗', async () => {
