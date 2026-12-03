@@ -17,6 +17,8 @@ Khác reference:
 
 Người dùng xác nhận có quyền dùng asset gốc của reference (decoration, video nền, nhạc,
 dot, sparkle, font Satoshi, cursor). Avatar và bìa player do người dùng cung cấp.
+Be Vietnam Pro (family "Satoshi VN", fallback chữ tiếng Việt) lấy từ lịch sử project,
+không phải dependency mới.
 
 ## 2. Nội dung
 
@@ -51,6 +53,11 @@ dot, sparkle, font Satoshi, cursor). Avatar và bìa player do người dùng cu
 - Khoảng cách avatar → tên: `7px`.
 - Tên: Satoshi `600`, `39.5px` ở desktop, co lại để vừa một dòng ở mobile; line-height `55px`;
   màu `#00c8ff`; glow `0 0 16.5px`; nền là `assets/sparkle.gif`.
+- Font: Satoshi là font chính. Vì Satoshi thiếu glyph tiếng Việt có dấu sẵn (`ễ`, `ờ`, `ơ`,
+  `ư`, …), thêm family **"Satoshi VN"** = Be Vietnam Pro 400/500/600 (`unicode-range` chỉ
+  chữ tiếng Việt, không đổi chữ Latin); `body` stack
+  `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`, không còn rơi sang Segoe UI
+  cho ký tự tiếng Việt.
 - Bio: `19px`, weight `570`, line-height `26px`, màu `#00c8ff`, max-width `432px` desktop;
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
@@ -84,7 +91,7 @@ dot, sparkle, font Satoshi, cursor). Avatar và bìa player do người dùng cu
 - Lớp `assets/dot.png` lặp lại full viewport, `z-index: -1`.
 - Cursor gốc `assets/cursor.png` chỉ bật trên thiết bị có pointer chính xác.
 - Asset nhỏ lưu cục bộ: avatar, decoration, cover MP4 + poster, dot, sparkle, cursor,
-  Satoshi.
+  Satoshi + Be Vietnam Pro (fallback chữ tiếng Việt "Satoshi VN").
 - Video nền và audio dùng URL remote của reference để tránh repo phình to.
 - Bìa player local rất nhẹ (khoảng 108 KB) nên không cần đưa lên remote.
 
@@ -125,6 +132,9 @@ E:\son-links\
     sparkle.gif
     cursor.png
     fonts\satoshi.woff2
+    fonts\be-vietnam-pro-400.woff2
+    fonts\be-vietnam-pro-500.woff2
+    fonts\be-vietnam-pro-600.woff2
   tests\content.test.mjs
   tools\serve.mjs
   README.md

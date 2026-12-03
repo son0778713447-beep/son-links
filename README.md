@@ -46,6 +46,9 @@ E:\son-links\
     sparkle.gif               # sparkle sau tên
     cursor.png                # custom cursor
     fonts\satoshi.woff2       # Satoshi variable font
+    fonts\be-vietnam-pro-400.woff2 # Be Vietnam Pro 400 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\be-vietnam-pro-500.woff2 # Be Vietnam Pro 500 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\be-vietnam-pro-600.woff2 # Be Vietnam Pro 600 (fallback chữ tiếng Việt "Satoshi VN")
   tests\content.test.mjs      # kiểm tra nội dung, asset, audio và accessibility
   tools\serve.mjs             # static server có HTTP Range
 ```
@@ -59,6 +62,16 @@ https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3
 
 Trang cần mạng để tải video nền và nhạc. Các asset còn lại đều local; bìa player là
 `assets/cover.mp4` (256×256, không tiếng, khoảng 108 KB) nên tải rất nhẹ.
+
+### Font
+
+- Font chính là **Satoshi** variable (`assets/fonts/satoshi.woff2`).
+- **Satoshi không có đủ glyph tiếng Việt có dấu sẵn** (ví dụ `ễ`, `ờ`, `ơ`, `ư`); trước đây
+  Chrome rơi sang Segoe UI cho riêng các ký tự Satoshi thiếu khiến dấu không khớp. Trang thêm
+  family **"Satoshi VN"** (Be Vietnam Pro 400/500/600, `assets/fonts/be-vietnam-pro-*.woff2`)
+  làm **fallback chỉ cho chữ tiếng Việt** qua `unicode-range`, không ảnh hưởng chữ Latin.
+- `body` dùng stack `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`; Segoe UI
+  chỉ còn là dự phòng cuối khi cả hai font trên không khả dụng.
 
 ## Thay avatar
 

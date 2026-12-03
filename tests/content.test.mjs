@@ -56,6 +56,9 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/sparkle.gif',
     'assets/cursor.png',
     'assets/fonts/satoshi.woff2',
+    'assets/fonts/be-vietnam-pro-400.woff2',
+    'assets/fonts/be-vietnam-pro-500.woff2',
+    'assets/fonts/be-vietnam-pro-600.woff2',
   ]) {
     assertLocalAsset(asset);
   }
@@ -171,6 +174,11 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /@font-face[\s\S]*?font-family:\s*"Satoshi"/i);
   assert.match(css, /url\("fonts\/satoshi\.woff2"\)/i);
   assert.match(css, /font-weight:\s*300 900/i);
+
+  assert.match(css, /@font-face[\s\S]*?font-family:\s*"Satoshi VN"/i);
+  assert.match(css, /url\("fonts\/be-vietnam-pro-400\.woff2"\)/i);
+  assert.match(css, /unicode-range:\s*U\+0102-0103/i);
+  assert.match(css, /font-family:\s*"Satoshi",\s*"Satoshi VN"/i);
   assert.match(css, /background(?:-color)?:\s*#0a0a0a/i);
 
   assert.match(css, /\.backdrop-video\s*\{[^}]*position:\s*fixed/i);

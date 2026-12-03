@@ -6,6 +6,36 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Satoshi VN";
+  src: url("fonts/be-vietnam-pro-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169,
+    U+01A0-01B1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Satoshi VN";
+  src: url("fonts/be-vietnam-pro-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169,
+    U+01A0-01B1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+
+@font-face {
+  font-family: "Satoshi VN";
+  src: url("fonts/be-vietnam-pro-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169,
+    U+01A0-01B1, U+01AF-01B0, U+1EA0-1EF9, U+20AB;
+}
+
 :root {
   --accent: #00c8ff;
   --accent-soft: rgba(0, 200, 255, 0.61);
@@ -30,7 +60,7 @@ body {
   margin: 0;
   min-height: 100vh;
   overflow-x: clip;
-  font-family: "Satoshi", "Segoe UI", system-ui, sans-serif;
+  font-family: "Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif;
   font-size: 16px;
   color: var(--accent);
   background-color: #0a0a0a;
