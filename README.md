@@ -18,11 +18,16 @@ npm start
 
 Mở <http://127.0.0.1:4173/>. Server chỉ lắng nghe trên `127.0.0.1`.
 
-Chạy kiểm tra nội dung:
+Chạy kiểm tra nội dung tự động:
 
 ```powershell
 npm test
 ```
+
+Các kiểm tra runtime (audio không autoplay, pending link không điều hướng, reduced
+motion, tràn ngang, bìa player) được chạy thủ công bằng Playwright trong quá trình phát
+triển. Project giữ không dependency và không build step, nên các kiểm tra đó không nằm
+trong `npm test`.
 
 ## Cấu trúc chính
 
@@ -129,8 +134,9 @@ socials: [
 
 - Trang chỉ chạy local, **chưa được deploy** và không có backend.
 - Không có màn hình “click to enter”, không có số lượt xem hay thống kê giả.
-- Có hỗ trợ `prefers-reduced-motion: reduce`: video nền, bìa player, decoration, glow tên
-  và hiệu ứng vào trang dừng lại; bìa player chuyển về poster tĩnh.
+- Có hỗ trợ `prefers-reduced-motion: reduce`: video nền và bìa player dừng (bìa hiển thị
+  poster tĩnh), decoration và glow pulse của tên dừng, hiệu ứng vào trang tắt; glow tĩnh
+  của tên vẫn giữ.
 - Avatar và bìa player là asset cá nhân do người dùng cung cấp. Các asset còn lại lấy từ
   reference theo xác nhận của người dùng; thay bằng asset cá nhân nếu cần.
 - `DESIGN.md` là tài liệu thiết kế của project.

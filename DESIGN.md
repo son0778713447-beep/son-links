@@ -96,7 +96,7 @@ dot, sparkle, font Satoshi, cursor). Avatar và bìa player do người dùng cu
 - Bìa player: video ngắn tự chạy, lặp lại, luôn muted; có poster dự phòng.
 - Card/player: fade + rise nhẹ khi vào trang.
 - `prefers-reduced-motion: reduce`: tắt video nền, dừng bìa player và hiển thị poster,
-  tắt float/glow/entrance, bỏ sparkle GIF; vẫn giữ nội dung và màu tĩnh.
+  tắt float/glow pulse/entrance, bỏ sparkle GIF; giữ glow tĩnh, nội dung và màu tĩnh.
 
 ## 6. Tương tác
 

@@ -15,10 +15,15 @@ const contentTypes = new Map([
   ['.json', 'application/json; charset=utf-8'],
   ['.svg', 'image/svg+xml'],
   ['.png', 'image/png'],
+  ['.jpg', 'image/jpeg'],
+  ['.jpeg', 'image/jpeg'],
+  ['.ico', 'image/x-icon'],
   ['.webp', 'image/webp'],
   ['.gif', 'image/gif'],
   ['.mp4', 'video/mp4'],
+  ['.mov', 'video/quicktime'],
   ['.wav', 'audio/wav'],
+  ['.mp3', 'audio/mpeg'],
   ['.woff2', 'font/woff2'],
 ]);
 

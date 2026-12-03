@@ -597,7 +597,11 @@ main {
   body,
   a,
   button,
-  input {
+  input,
+  .social,
+  .sound,
+  .player-btn,
+  .player-seek {
     cursor: url("cursor.png") 2 2, auto;
   }
 

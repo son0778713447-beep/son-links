@@ -98,6 +98,7 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(html, /class="card"/i);
   assert.match(html, /class="avatar"/i);
   assert.match(html, /class="avatar-photo"[^>]*src="assets\/avatar\.webp"/i);
+  assert.match(html, /class="avatar-photo"[^>]*alt="Ảnh đại diện của Nguyễn Trường Sơn"/i);
   assert.match(html, /class="avatar-decoration"[^>]*src="assets\/avatar-decoration\.png"/i);
   assert.match(html, /class="identity"/i);
   assert.match(html, /class="name"[^>]*data-profile-name/i);
@@ -267,6 +268,8 @@ test('site.js hydrates content, pauses video for reduced motion and controls aud
   }
   assert.match(js, /is-pending/i);
   assert.match(js, /preventDefault\(\)/i);
+  assert.match(js, /safeHref/);
+  assert.match(js, /mailto:/);
   assert.match(js, /initProfile\(\)/i);
   assert.match(js, /Ảnh đại diện của \$\{profile\.name\}/);
   assert.match(js, /profile\.cover\b/);
@@ -289,6 +292,9 @@ test('server and package support the clone assets', async () => {
   assert.match(server, /\.webp['"]?\s*,\s*['"]image\/webp/i);
   assert.match(server, /\.gif['"]?\s*,\s*['"]image\/gif/i);
   assert.match(server, /\.mp4['"]?\s*,\s*['"]video\/mp4/i);
+  assert.match(server, /\.jpg['"]?\s*,\s*['"]image\/jpeg/i);
+  assert.match(server, /\.mp3['"]?\s*,\s*['"]audio\/mpeg/i);
+  assert.match(server, /\.mov['"]?\s*,\s*['"]video\/quicktime/i);
 
   const pkg = JSON.parse(await readFile(localFile('package.json'), 'utf8'));
   assert.equal(typeof pkg.scripts.start, 'string');

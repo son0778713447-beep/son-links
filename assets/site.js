@@ -40,8 +40,17 @@ function guardPendingControl(control) {
   });
 }
 
+function safeHref(value) {
+  if (typeof value !== 'string') return '';
+  const url = value.trim();
+  if (!url) return '';
+  if (/^(https?:|mailto:|tel:)/i.test(url)) return url;
+  if (/^(\/|\.\/|\.\.\/|#)/.test(url)) return url;
+  return '';
+}
+
 function applySocialState(control, social) {
-  const url = typeof social.url === 'string' ? social.url.trim() : '';
+  const url = safeHref(social.url);
 
   control.setAttribute('aria-label', social.label);
   guardPendingControl(control);
@@ -78,11 +87,9 @@ export function initProfile() {
   if (!root) return;
 
   setText(root, '[data-profile-name]', profile.name);
-  setText(root, '[data-profile-role]', profile.role);
   setText(root, '[data-profile-bio]', profile.bio);
   setText(root, '[data-profile-location]', profile.location);
   setText(root, '[data-audio-title]', profile.audio?.title);
-  setText(root, '[data-audio-artist]', profile.audio?.artist);
 
   const avatar = root.querySelector('[data-profile-avatar]');
   if (avatar) {
