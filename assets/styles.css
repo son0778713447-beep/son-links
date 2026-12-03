@@ -609,6 +609,24 @@ main {
   border-color: var(--accent);
 }
 
+.views {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-soft);
+}
+
+.views svg {
+  width: 14px;
+  height: 14px;
+}
+
+.views[hidden] {
+  display: none;
+}
+
 .player {
   position: relative;
   display: flex;

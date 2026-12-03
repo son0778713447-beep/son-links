@@ -12,8 +12,9 @@ Khác reference:
 - Không có màn hình “click to enter” kiểu corporate; thay vào đó là màn hình chào
   (intro gate) toàn màn hình dễ thương — xem mục 6.
 - Dùng tên, bio, vị trí và portfolio của Sơn.
-- Hàng icon có Facebook, Telegram, Zalo, Steam, GitHub, Email thay vì chỉ Discord.
-- Không hiển thị số lượt xem giả; góc dưới card là vị trí và link portfolio.
+- Hàng icon có Facebook, Discord, Zalo, Steam, GitHub, Email.
+- Không hiển thị số lượt xem giả; góc dưới card là vị trí, số lượt xem **thật** từ
+  Abacus, và link `Hồ sơ ↗`; bộ đếm ẩn khi không lấy được.
 - Giữ skip link, focus ring và `prefers-reduced-motion` dù reference không có.
 
 Người dùng xác nhận có quyền dùng asset gốc của reference (decoration, video nền, nhạc,
@@ -26,8 +27,14 @@ không phải dependency mới.
 - Tên: **Nguyễn Trường Sơn**
 - Bio: **Sinh viên Công nghệ phần mềm ĐH Nha Trang. Đang thực tập .NET tại Sweetsoft.**
 - Vị trí: **Nha Trang, Việt Nam**
-- Portfolio: `https://son0778713447-beep.github.io/cv/`
-- Social: Facebook, Telegram, Zalo, Steam (URL đang chờ), GitHub, Email.
+- Portfolio: `https://son0778713447-beep.github.io/cv/`, nhãn **Hồ sơ ↗**
+- Social (link live, thứ tự): Facebook `https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN`,
+  Discord `https://discord.com/users/656866942581473280`, Zalo `https://zalo.me/0389078582`,
+  Steam `https://steamcommunity.com/profiles/76561199576549086`, GitHub
+  `https://github.com/son0778713447-beep`, Email `mailto:son.nt.65cntt@ntu.edu.vn`.
+- Lượt xem: Abacus `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`,
+  **production key `son-links-nts/visits`**, toàn cục (**mỗi lần tải +1**), `Intl.NumberFormat('vi-VN')`,
+  ẩn khi lỗi, **không cookie, không `localStorage`**.
 - Avatar: `assets/avatar.webp` (ảnh cá nhân, crop vuông 512×512 từ ảnh người dùng gửi).
 - Decoration: `assets/avatar-decoration.png` (asset gốc của reference).
 - Nhạc: track gốc của reference, phát qua URL remote; **tự phát khi mở trang** với
@@ -67,9 +74,12 @@ không phải dependency mới.
 - Bio: `19px`, weight `570`, line-height `26px`, màu `#00c8ff`, max-width `432px` desktop;
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
-  `#7b7bff` + glow xanh; icon chưa có URL mờ đi nhưng vẫn focus được.
-- Meta: absolute `bottom: 12px; left/right: 15px`; vị trí bên trái, portfolio bên phải;
-  chữ nhỏ màu cyan mờ.
+  `#7b7bff` + glow xanh; tất cả sáu icon là link live.
+- Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí bên trái, bộ đếm
+  lượt xem `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,
+  `tabular-nums`, `--accent-soft`, `hidden` khi không có dữ liệu, `aria-label`/`title`
+  `Lượt xem trang` → `Lượt xem: N`), **Hồ sơ ↗** bên phải; chữ nhỏ màu cyan mờ; vừa `320px`
+  không tràn ngang.
 
 ### Player
 
@@ -150,9 +160,9 @@ không phải dependency mới.
 - Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, rewind/forward 10 giây.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.
-- Social chưa có URL: không điều hướng, báo “đang cập nhật” qua `title`/`aria-description`.
 - Bàn phím: skip link, focus ring, Enter/Space trên button, arrow keys trên seek.
-- Không fake view count, không fake số liệu.
+- Không fake view count, không fake số liệu; số lượt xem lấy từ Abacus toàn cục,
+  mỗi lần tải +1, ẩn khi lỗi, không cookie/không storage.
 
 ## 7. Kỹ thuật
 
@@ -193,6 +203,6 @@ E:\son-links\
 - Video nền chạy, bìa player lặp lại, decoration và tên có motion.
 - Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
 - Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek/rewind/forward hoạt động; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
-- Pending social không điều hướng; GitHub/Email/portfolio đúng URL.
+- Sáu social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
 - Console không lỗi; request local không 404.
 - So screenshot với reference tại 390×844 và 1440×900.

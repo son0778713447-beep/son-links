@@ -34,16 +34,28 @@ test('profile uses Sơn identity, the personal avatar and the animated cover', (
   );
   assert.equal(profile.audio.loop, true);
   assert.match(profile.audio.title, /董唧唧/);
+});
 
+test('socials list six live links in order', () => {
   assert.deepEqual(profile.socials.map((s) => s.id), [
-    'facebook', 'telegram', 'zalo', 'steam', 'github', 'email',
+    'facebook', 'discord', 'zalo', 'steam', 'github', 'email',
   ]);
+
   const byId = Object.fromEntries(profile.socials.map((s) => [s.id, s]));
-  assert.match(byId.github.url, /^https:\/\/github\.com\//);
-  assert.match(byId.email.url, /^mailto:/);
-  for (const id of ['facebook', 'telegram', 'zalo', 'steam']) {
-    assert.equal(byId[id].url, '');
+  assert.equal(byId.facebook.url, 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN');
+  assert.equal(byId.discord.url, 'https://discord.com/users/656866942581473280');
+  assert.equal(byId.zalo.url, 'https://zalo.me/0389078582');
+  assert.equal(byId.steam.url, 'https://steamcommunity.com/profiles/76561199576549086');
+  assert.equal(byId.github.url, 'https://github.com/son0778713447-beep');
+  assert.equal(byId.email.url, 'mailto:son.nt.65cntt@ntu.edu.vn');
+
+  for (const social of profile.socials) {
+    assert.equal(typeof social.url, 'string');
+    assert.ok(social.url.trim().length > 0, `empty url for ${social.id}`);
   }
+
+  assert.ok(!profile.socials.some((s) => s.id === 'telegram' || s.label.toLowerCase() === 'telegram'));
+  assert.ok(!JSON.stringify(profile.socials).toLowerCase().includes('telegram'));
 });
 
 test('local personal assets exist and old placeholders are gone', () => {
@@ -163,28 +175,96 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(seek, /\bdisabled\b/i);
 });
 
-test('six social controls keep the reference row and pending states', async () => {
+test('six social controls are live links with no pending markers', async () => {
   const html = await readFile(localFile('index.html'), 'utf8');
 
   assert.equal((html.match(/\bdata-social="/g) ?? []).length, profile.socials.length);
   assert.doesNotMatch(html, /\shref="#"/i);
+  assert.ok(!html.toLowerCase().includes('telegram'), 'telegram remnant in HTML');
 
   for (const social of profile.socials) {
     const control = socialControl(html, social.id);
     assert.ok(control, `missing social control for ${social.id}`);
     assert.match(control, new RegExp(`aria-label="${social.label}"`, 'i'));
     assert.match(control, /<svg[^>]*\baria-hidden="true"/i);
+    assert.match(control, /<svg[^>]*\bfocusable="false"/i);
+    assert.match(control, /\shref="[^"]+"/i, `social ${social.id} missing href`);
+
+    // no pending markers remain on any of the six
+    assert.doesNotMatch(control, /is-pending/i);
+    assert.doesNotMatch(control, /aria-disabled/i);
+    assert.doesNotMatch(control, /\brole="link"/i);
+    assert.doesNotMatch(control, /\btabindex/i);
+    assert.doesNotMatch(control, /title="Đang cập nhật"/i);
   }
 
-  for (const id of ['facebook', 'telegram', 'zalo', 'steam']) {
+  // the four external links open in a new tab safely
+  for (const id of ['facebook', 'discord', 'zalo', 'steam']) {
     const control = socialControl(html, id);
-    assert.doesNotMatch(control, /\shref=/i);
-    assert.match(control, /aria-disabled="true"/i);
-    assert.match(control, /title="Đang cập nhật"/i);
+    assert.match(control, /target="_blank"/i, `${id} target`);
+    assert.match(control, /rel="noopener noreferrer"/i, `${id} rel`);
   }
 
+  // exact URLs on the six controls
+  assert.match(socialControl(html, 'facebook'), /href="https:\/\/www\.facebook\.com\/nguyen\.truong\.son\.33058\?locale=vi_VN"/i);
+  assert.match(socialControl(html, 'discord'), /href="https:\/\/discord\.com\/users\/656866942581473280"/i);
+  assert.match(socialControl(html, 'zalo'), /href="https:\/\/zalo\.me\/0389078582"/i);
+  assert.match(socialControl(html, 'steam'), /href="https:\/\/steamcommunity\.com\/profiles\/76561199576549086"/i);
   assert.match(socialControl(html, 'github'), /href="https:\/\/github\.com\/son0778713447-beep"/i);
   assert.match(socialControl(html, 'email'), /href="mailto:son\.nt\.65cntt@ntu\.edu\.vn"/i);
+
+  // correct Simple Icons logos, not the old gamepad
+  const discordPath = socialControl(html, 'discord').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
+  assert.ok(discordPath.startsWith('M20.317 4.3698'), 'Discord logo path');
+  const steamPath = socialControl(html, 'steam').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
+  assert.ok(steamPath.startsWith('M11.979 0C5.678'), 'Steam logo path');
+});
+
+test('meta portfolio link is labelled Hồ sơ ↗', async () => {
+  const html = await readFile(localFile('index.html'), 'utf8');
+
+  assert.ok(html.includes('Hồ sơ ↗'), 'missing Hồ sơ ↗');
+  assert.ok(!html.includes('Portfolio ↗'), 'Portfolio ↗ remnant');
+  assert.match(html, /data-profile-portfolio/i);
+});
+
+test('view counter wires Abacus with graceful hidden fallback', async () => {
+  const html = await readFile(localFile('index.html'), 'utf8');
+  const js = await readFile(localFile('assets/site.js'), 'utf8');
+  const css = await readFile(localFile('assets/styles.css'), 'utf8');
+
+  // markup: inside .meta between location and portfolio link
+  assert.match(html, /<span class="views" data-views hidden aria-label="Lượt xem trang" title="Lượt xem trang">/);
+  assert.match(html, /data-view-count>—</);
+  assert.match(html, /aria-hidden="true" focusable="false"/);
+
+  const meta = html.match(/<div class="meta">[\s\S]*?<\/div>/i)?.[0] ?? '';
+  const locIdx = meta.indexOf('data-profile-location');
+  const viewsIdx = meta.indexOf('data-views');
+  const portIdx = meta.indexOf('data-profile-portfolio');
+  assert.ok(locIdx >= 0 && viewsIdx > locIdx && portIdx > viewsIdx, 'views sits between location and portfolio');
+
+  // site.js wiring
+  assert.match(js, /export\s+(?:async\s+)?function\s+initViews\s*\(/);
+  assert.match(js, /\binitViews\(\)/);
+  assert.match(js, /function boot\(\)[\s\S]*?\binitViews\(\)/);
+  assert.match(js, /\[data-views\]/);
+  assert.match(js, /\[data-view-count\]/);
+  assert.match(js, /https:\/\/abacus\.jasoncameron\.dev\/hit\/son-links-nts\/visits/);
+  assert.match(js, /Intl\.NumberFormat\(['"]vi-VN['"]\)/);
+  assert.match(js, /\bAbortController\b/);
+  assert.match(js, /cache:\s*['"]no-store['"]/);
+  assert.match(js, /Accept:\s*['"]application\/json['"]/);
+  assert.match(js, /Lượt xem: \$\{formatted\}/);
+  assert.match(js, /Number\.isFinite/);
+
+  // CSS
+  assert.match(css, /\.views\s*\{[^}]*display:\s*inline-flex/i);
+  assert.match(css, /\.views\s*\{[^}]*gap:\s*5px/i);
+  assert.match(css, /\.views\s*\{[^}]*white-space:\s*nowrap/i);
+  assert.match(css, /\.views\s*\{[^}]*font-variant-numeric:\s*tabular-nums/i);
+  assert.match(css, /\.views\s*\{[^}]*color:\s*var\(--accent-soft\)/i);
+  assert.match(css, /\.views\[hidden\]\s*\{[^}]*display:\s*none/i);
 });
 
 test('styles.css reproduces the reference measurements and motion', async () => {
