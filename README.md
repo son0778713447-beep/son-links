@@ -72,6 +72,9 @@ Trang cần mạng để tải video nền và nhạc. Các asset còn lại đ�
   làm **fallback chỉ cho chữ tiếng Việt** qua `unicode-range`, không ảnh hưởng chữ Latin.
 - `body` dùng stack `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`; Segoe UI
   chỉ còn là dự phòng cuối khi cả hai font trên không khả dụng.
+- **Ngoại lệ cho tên:** Satoshi dựng dấu tiếng Việt sai vị trí cho tên, nên `.name` dùng
+  `font-family: "Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif;` (Be Vietnam Pro
+  trước) + `letter-spacing: -0.01em;`; phần còn lại trang vẫn Satoshi + fallback tiếng Việt.
 
 ## Thay avatar
 

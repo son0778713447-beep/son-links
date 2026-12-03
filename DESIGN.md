@@ -58,6 +58,10 @@ không phải dependency mới.
   chữ tiếng Việt, không đổi chữ Latin); `body` stack
   `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`, không còn rơi sang Segoe UI
   cho ký tự tiếng Việt.
+- Ngoại lệ cho tên: Satoshi dựng dấu tiếng Việt sai vị trí (tách `ê`+dấu, dấu `~` trên `ễ`
+  bị đẩy cao/lệch) nên `.name` dùng `"Satoshi VN", "Satoshi", "Segoe UI", system-ui,
+  sans-serif` (Be Vietnam Pro trước) + `letter-spacing: -0.01em`; phần còn lại trang vẫn
+  Satoshi + fallback tiếng Việt.
 - Bio: `19px`, weight `570`, line-height `26px`, màu `#00c8ff`, max-width `432px` desktop;
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu

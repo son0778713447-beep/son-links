@@ -211,6 +211,8 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.name\s*\{[^}]*font-size:\s*clamp\(27px,\s*8\.4vw,\s*39\.5px\)/i);
   assert.match(css, /\.name\s*\{[^}]*line-height:\s*55px/i);
   assert.match(css, /\.name\s*\{[^}]*font-weight:\s*600/i);
+  assert.match(css, /\.name\s*\{[^}]*font-family:\s*"Satoshi VN",\s*"Satoshi"/i);
+  assert.match(css, /\.name\s*\{[^}]*letter-spacing:\s*-0\.01em/i);
   assert.match(css, /\.name\s*\{[^}]*color:\s*#00c8ff/i);
   assert.match(css, /\.name\s*\{[^}]*0 0 16\.5px/i);
   assert.match(css, /\.name\s*\{[^}]*url\("sparkle\.gif"\)/i);
