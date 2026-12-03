@@ -9,7 +9,8 @@ player là asset cá nhân do người dùng cung cấp; bìa player là video n
 
 Khác reference:
 
-- Bỏ màn hình “click to enter”; vào trang là thấy nội dung ngay.
+- Không có màn hình “click to enter” kiểu corporate; thay vào đó là màn hình chào
+  (intro gate) toàn màn hình dễ thương — xem mục 6.
 - Dùng tên, bio, vị trí và portfolio của Sơn.
 - Hàng icon có Facebook, Telegram, Zalo, Steam, GitHub, Email thay vì chỉ Discord.
 - Không hiển thị số lượt xem giả; góc dưới card là vị trí và link portfolio.
@@ -123,19 +124,29 @@ không phải dependency mới.
 
 ## 6. Tương tác
 
-- Không có màn hình chờ.
-- Nhạc **tự phát khi mở trang** (`autoplay`); nếu trình duyệt chặn autoplay theo chính sách
-  của nó, trang gắn listener một lần `pointerdown`/`keydown` thử phát lại đúng một lần ở
-  tương tác đầu tiên (trừ nút play của player), gỡ listener sau khi phát được, không tự phát
-  lại sau khi người dùng đã dừng; không vượt qua chính sách autoplay của trình duyệt.
-- Khi bị chặn, hiện **gợi ý nhẹ không chặn** `.audio-hint` (`data-audio-hint`, `role="status"`,
-  `aria-live="polite"`, mặc định `hidden`): pill kính `top: 21px; left: 50%; transform:
-  translateX(-50%); z-index: 9;` `padding 8px 14px`, `font-size: 12.5px` (`11px`, `7px 11px`,
-  `gap 5px` ở `≤370px`), accent, `border-radius: 999px`, `pointer-events: none`, `♪`
-  `aria-hidden`, chữ `chạm nhẹ để nghe nhạc`; `animation` `audio-hint-float` + `audio-hint-bob`
-  nhẹ; **không** chặn click, không tràn ngang, không khuất nút loa ở 320px; `.audio-hint[hidden]
-  { display: none; }`; chỉ hiện khi lần `play()` đầu bị từ chối, tự ẩn khi `syncPlayState()`
-  phát (`!audio.paused`), không hiện lại sau khi dừng; reduced-motion tắt float/bob.
+- **Màn hình chào (intro gate) mỗi lần tải**, không "click to enter" corporate:
+  `<dialog class="intro" data-intro aria-labelledby="intro-title" aria-describedby="intro-sub">`
+  + `showModal()` (focus trap, inert, `::backdrop` tối `rgba(10,10,10,.55)` + `blur(8px)`),
+  `z-index: 1000`, fullscreen, `intro-in` scale/fade 260ms; `@media reduce` tắt motion.
+- Bên trong `<button class="intro-hit" data-intro-dismiss aria-label="Bắt đầu và phát nhạc">`
+  **full-size**, kính (`--card-color` + `--card-gradient`, `border 1px rgba(0,200,255,.22)`,
+  `border-radius: 24px`, `max-width: calc(100vw - 32px)`, `padding 32px 28px`, `gap 12px`,
+  soft cyan glow), `♪` `.intro-note` `aria-hidden` `intro-bob` chậm, `.intro-title`
+  **“Hello cậu”** + `.intro-wave` `👋` `aria-hidden` `intro-wave` (wave `-8deg`→`10deg`→`-8deg`
+  ~2.4s, `transform-origin` cổ tay; reduced-motion tắt) `"Satoshi VN","Satoshi",...`
+  `clamp(34px,10vw,56px)` 600 cyan `text-shadow`, `.intro-line.intro-sub` **“Chúc cậu một
+  ngày vui vẻ”** `clamp(13px,3.6vw,15px)` cyan mờ `id="intro-sub"`, `.intro-line.intro-cta`
+  **“Chạm vào bất kì để tận hưởng nhạc nhé”** `clamp(12px,3.4vw,14px)` mờ hơn; `♪` `.intro-note`
+  `aria-hidden` nhỏ; spans không `<h1>`; không busy; không tràn ngang 320/390/1440.
+- Bấm/chạm bất kỳ đâu / `Enter`/`Space`/`Escape`: chống đóng hai lần, class `is-leaving`
+  (fade+scale-out ~220ms), `intro.close()`, `audio.play()` **ngay trong cử chỉ**, focus về
+  `main` (`tabindex=-1`, `preventScroll`); `cancel` Escape `preventDefault`; không hiện lại;
+  không lưu storage; không chặn nút loa. Nhạc **tự phát khi mở trang** (`autoplay`); khi có
+  gate, không `attemptAutoplay()` lúc tải, chờ cử chỉ đóng gate; `audio.play()` trong cử chỉ
+  phát ngay; nếu `showModal` không khả dụng/ném lỗi hoặc không có gate → `attemptAutoplay()`;
+  nếu `audio.play()` sau gate bị từ chối → listener một lần `pointerdown`/`keydown`
+  (`unlockAutoplay`, trừ `[data-play]`) lưới an toàn, gỡ khi phát được, không tự phát lại
+  sau khi dừng; không vượt qua chính sách autoplay.
 - Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, rewind/forward 10 giây.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.

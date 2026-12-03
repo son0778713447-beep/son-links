@@ -124,21 +124,34 @@ audio: {
 ```
 
 Có thể dùng file local trong `assets/` hoặc `media/`; giữ đường dẫn tương đối nếu chạy
-local. Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Nếu trình duyệt chặn
-autoplay có tiếng theo chính sách của nó (ví dụ chưa có tương tác người dùng), trang gắn
-listener một lần cho `pointerdown`/`keydown` và thử phát lại đúng một lần ở tương tác đầu
-tiên (trừ nút play của player, để nút đó tự phát/dừng không bị tranh chấp); sau khi phát
-được hoặc sau khi người dùng đã dừng, listener được gỡ và **không tự phát lại**. Không có
-cách nào trang vượt qua chính sách autoplay của trình duyệt; đây là mức tốt nhất một trang
-tĩnh được phép làm. Đây không phải autoplay giả.
+local. Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Không có cách nào trang
+vượt qua chính sách autoplay của trình duyệt; đây không phải autoplay giả.
 
-Khi trình duyệt chặn autoplay, trang hiện một **gợi ý nhẹ** không chặn thao tác:
-`<p class="audio-hint" data-audio-hint hidden role="status" aria-live="polite">♪ chạm nhẹ
-để nghe nhạc</p>`, đặt giữa trên cùng (`z-index: 9`, `pointer-events: none`, không khuất
-nút loa, không tràn ngang, thu nhỏ ở `≤370px`); chỉ xuất hiện khi lần `audio.play()` đầu
-bị từ chối, **không** xuất hiện khi autoplay được cho phép, tự ẩn ngay khi phát được và
-**không** hiện lại sau khi người dùng đã dừng; không hijack focus; hiệu ứng `float` nhẹ +
-`♪` `bob`, tắt khi `prefers-reduced-motion`.
+### Màn hình chào (intro gate)
+
+- Mỗi lần mở trang, hiện **màn hình chào toàn màn hình** dễ thương, không chữ "click to
+  enter" kiểu corporate:
+  `<dialog class="intro" data-intro aria-labelledby="intro-title" aria-describedby="intro-sub">`,
+  `showModal()` (focus trap + inert phía sau + `::backdrop` tối mờ), bên trong một
+  `<button class="intro-hit" data-intro-dismiss aria-label="Bắt đầu và phát nhạc">` **kính,
+  full-size**, `♪` `aria-hidden` nhỏ, `.intro-title` **“Hello cậu”** + `.intro-wave`
+  `👋` `aria-hidden` `intro-wave` (wave `-8deg`→`10deg`→`-8deg` ~2.4s, `transform-origin`
+  cổ tay; tắt khi reduced-motion, font tiếng Việt an toàn), `.intro-line.intro-sub`
+  **“Chúc cậu một ngày vui vẻ”** (`intro-sub`), `.intro-line.intro-cta`
+  **“Chạm vào bất kì để tận hưởng nhạc nhé”** (nhỏ hơn, cyan mờ hơn); spans không `<h1>`;
+  không bị busy; vừa 320/390/1440 không tràn ngang.
+- Bấm/chạm **bất kỳ đâu** trên gate (hoặc `Enter`/`Space`/`Escape` bàn phím): guard chống
+  đóng hai lần, thêm class `is-leaving` (fade/scale-out ~220ms), `intro.close()`, **gọi
+  `audio.play()` ngay trong cử chỉ**, focus về `main` (`tabindex=-1`, `preventScroll`);
+  `cancel` (Escape) `preventDefault` + cùng đường đóng. Không hiện lại trong lần tải này;
+  **không** lưu `localStorage`/`sessionStorage` để bỏ qua khi reload.
+- Khi có gate, `initAudio()` **không** gọi `attemptAutoplay()` lúc tải, chờ cử chỉ đóng gate
+  để phát. Vì cử chỉ đóng gate là tương tác thật, `audio.play()` phát ngay dưới chính sách
+  autoplay bình thường. Nếu `showModal` không khả dụng/ném lỗi (hoặc không có gate), quay
+  về hành vi `attemptAutoplay()`. Nếu `audio.play()` sau gate bị từ chối, gắn lại listener
+  một lần `pointerdown`/`keydown` (`unlockAutoplay`, trừ nút `[data-play]`) làm lưới an toàn;
+  sau khi phát được gỡ listener, **không tự phát lại** sau khi người dùng đã dừng.
+- `<audio data-audio preload="metadata" loop autoplay>` vẫn có `autoplay`.
 
 ### Âm lượng
 

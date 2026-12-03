@@ -103,13 +103,17 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(html, /data-volume[\s>=]/i);
   assert.match(html, /\bdata-volume-value\b/i);
 
-  // autoplay-blocked hint (non-blocking status, hidden by default)
-  assert.match(html, /\bdata-audio-hint\b/i);
-  assert.match(html, /\brole="status"/i);
-  assert.match(html, /\baria-live="polite"/i);
-  assert.match(html, /chạm nhẹ để nghe nhạc/i);
+  // full-screen intro gate (native dialog; also unlocks autoplay)
+  assert.match(html, /<dialog\b[^>]*class="intro"[^>]*data-intro\b/i);
+  assert.match(html, /\bdata-intro-dismiss\b/i);
+  assert.match(html, /\baria-labelledby="intro-title"/i);
+  assert.match(html, /\baria-describedby="intro-sub"/i);
+  assert.match(html, /Hello cậu/i);
+  assert.match(html, /Chúc cậu một ngày vui vẻ/i);
+  assert.match(html, /Chạm vào bất kì để tận hưởng nhạc nhé/i);
+  assert.match(html, /\bintro-wave\b/i);
+  assert.match(html, /👋/);
   assert.match(html, /♪/);
-  assert.match(html, /data-audio-hint[^>]*\bhidden\b|\bhidden\b[^>]*data-audio-hint/i);
 
   assert.match(html, /<main[^>]*\bid="main"[^>]*\bdata-profile\b/i);
   assert.match(html, /<div class="shell"/i);
@@ -273,8 +277,7 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.sound\[aria-expanded="true"\]/i);
   assert.doesNotMatch(css, /\.sound\[aria-pressed="true"\]/i);
 
-  assert.match(css, /\.audio-hint\s*\{/i);
-  assert.match(css, /\.audio-hint\[hidden\]\s*\{\s*display:\s*none/i);
+  assert.match(css, /\.intro\s*\{/i);
 
   assert.match(css, /@media\s*\(pointer:\s*fine\)/i);
   assert.match(css, /cursor:\s*url\("cursor\.png"\)/i);
@@ -322,8 +325,8 @@ test('site.js hydrates content, pauses video for reduced motion and controls aud
   assert.match(js, /aria-expanded/);
   assert.match(js, /pointerdown/);
   assert.match(js, /son-links-volume/);
-  assert.match(js, /audioHint/);
-  assert.match(js, /audioHint\.hidden\s*=\s*true/);
+  assert.match(js, /\bintro\b/);
+  assert.match(js, /showModal/);
   assert.match(js, /initAudio\(\)/);
   assert.match(js, /seek\.disabled\s*=\s*duration\s*<=\s*0/);
 });

@@ -20,6 +20,16 @@
     <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
+    <dialog class="intro" data-intro aria-labelledby="intro-title" aria-describedby="intro-sub">
+      <button class="intro-hit" type="button" data-intro-dismiss aria-label="Bắt đầu và phát nhạc">
+        <span class="intro-card">
+          <span class="intro-note" aria-hidden="true">♪</span>
+          <span class="intro-title" id="intro-title">Hello cậu<span class="intro-wave" aria-hidden="true">👋</span></span>
+          <span class="intro-line intro-sub" id="intro-sub">Chúc cậu một ngày vui vẻ</span>
+          <span class="intro-line intro-cta">Chạm vào bất kì để tận hưởng nhạc nhé</span>
+        </span>
+      </button>
+    </dialog>
     <video
       class="backdrop-video"
       autoplay
@@ -111,7 +121,6 @@
           <span class="volume-value" data-volume-value>80%</span>
         </div>
       </div>
-      <p class="audio-hint" data-audio-hint hidden role="status" aria-live="polite"><span class="audio-hint-note" aria-hidden="true">♪</span> chạm nhẹ để nghe nhạc</p>
     </header>
 
     <main id="main" data-profile tabindex="-1">

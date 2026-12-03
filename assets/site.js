@@ -170,7 +170,6 @@ export function initAudio() {
   const mutedVolumeIcon = document.querySelector('[data-icon-volume-muted]');
   const lowVolumeIcon = document.querySelector('[data-icon-volume-low]');
   const highVolumeIcon = document.querySelector('[data-icon-volume-high]');
-  const audioHint = document.querySelector('[data-audio-hint]');
 
   audio.src = profile.audio.src;
   audio.loop = profile.audio.loop === true;
@@ -237,10 +236,7 @@ export function initAudio() {
 
     if (playIcon) playIcon.toggleAttribute('hidden', playing);
     if (pauseIcon) pauseIcon.toggleAttribute('hidden', !playing);
-    if (playing) {
-      disarmAutoplayUnlock();
-      hideAudioHint();
-    }
+    if (playing) disarmAutoplayUnlock();
   }
 
   // ---- Autoplay with one-time gesture fallback ----
@@ -282,30 +278,17 @@ export function initAudio() {
     }
   }
 
-  // ---- Small, non-blocking hint when autoplay is blocked ----
-  function showAudioHint() {
-    if (audioHint) audioHint.hidden = false;
-  }
-
-  function hideAudioHint() {
-    if (audioHint) audioHint.hidden = true;
-  }
-
   function attemptAutoplay() {
     let playback;
     try {
       playback = audio.play();
     } catch {
       armAutoplayUnlock();
-      showAudioHint();
       return;
     }
 
     if (playback && typeof playback.catch === 'function') {
-      playback.catch(() => {
-        armAutoplayUnlock();
-        showAudioHint();
-      });
+      playback.catch(() => armAutoplayUnlock());
     }
   }
 
@@ -404,7 +387,58 @@ export function initAudio() {
   syncVolume();
   syncPlayState();
 
-  attemptAutoplay();
+  // ---- Cute full-screen intro gate (also unlocks autoplay) ----
+  const intro = document.querySelector('[data-intro]');
+  let introDismissed = false;
+
+  function focusMain() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    try { main.focus({ preventScroll: true }); } catch { main.focus(); }
+  }
+
+  function dismissIntro() {
+    if (!intro || introDismissed) return;
+    introDismissed = true;
+
+    // `audio.play()` inside the real user gesture.
+    attemptAutoplay();
+
+    intro.classList.add('is-leaving');
+    window.setTimeout(() => {
+      try { intro.close(); } catch { intro.removeAttribute('open'); }
+      focusMain();
+    }, 220);
+  }
+
+  let introShown = false;
+  if (intro) {
+    try {
+      intro.showModal();
+      introShown = true;
+    } catch {
+      introShown = false;
+    }
+  }
+
+  if (introShown) {
+    intro.addEventListener('click', dismissIntro);
+    intro.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      dismissIntro();
+    });
+    intro.addEventListener('keydown', (event) => {
+      // Escape safety net (native `cancel` also fires; dismissal is guarded).
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        dismissIntro();
+      }
+    });
+    // Gate is the user gesture; don't autoplay behind it.
+  } else {
+    // No gate (or `showModal` unavailable): keep existing autoplay behavior.
+    attemptAutoplay();
+  }
 }
 
 export function initMotionPreference() {
