@@ -25,7 +25,8 @@ npm test
 ```
 
 Các kiểm tra runtime (audio autoplay + fallback khi trình duyệt chặn, âm lượng +
-`localStorage`, pending link không điều hướng, reduced motion, tràn ngang, bìa player)
+`localStorage`, social link live, bộ đếm lượt xem + fallback khi chặn request,
+reduced motion, tràn ngang, bìa player)
 được chạy thủ công bằng Playwright trong quá trình phát triển. Project giữ không
 dependency và không build step, nên các kiểm tra đó không nằm trong `npm test`.
 
@@ -36,7 +37,7 @@ E:\son-links\
   index.html                  # khung trang, video nền, card, player
   assets\
     profile.js                # tên, bio, avatar, bìa player, nhạc và URL social
-    site.js                   # hydrate nội dung, pending state, audio, reduced motion
+    site.js                   # hydrate nội dung, social, audio, âm lượng, reduced motion, lượt xem
     styles.css                # clone layout/effect của reference
     avatar.webp               # avatar cá nhân
     avatar-decoration.png     # decoration gốc
@@ -169,29 +170,48 @@ vượt qua chính sách autoplay của trình duyệt; đây không phải auto
   ngoài đóng, focus rời `.volume` đóng, range thao tác bằng mũi tên/`Home`/`End`; mở
   panel focus vào range.
 
-## Thêm link Facebook / Telegram / Zalo / Steam
+## Liên kết social
 
-Mở `assets/profile.js` và điền URL thật vào từng mục:
+Sáu icon trong `assets/profile.js` (`socials`, cùng `index.html`) là **link live**,
+đúng thứ tự: **Facebook, Discord, Zalo, Steam, GitHub, Email**.
 
 ```js
 socials: [
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/ten-cua-ban' },
-  { id: 'telegram', label: 'Telegram', url: 'https://t.me/ten-cua-ban' },
-  { id: 'zalo', label: 'Zalo', url: 'https://zalo.me/so-dien-thoai' },
-  { id: 'steam', label: 'Steam', url: 'https://steamcommunity.com/id/ten-cua-ban' },
-  // ...
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN' },
+  { id: 'discord', label: 'Discord', url: 'https://discord.com/users/656866942581473280' },
+  { id: 'zalo', label: 'Zalo', url: 'https://zalo.me/0389078582' },
+  { id: 'steam', label: 'Steam', url: 'https://steamcommunity.com/profiles/76561199576549086' },
+  { id: 'github', label: 'GitHub', url: 'https://github.com/son0778713447-beep' },
+  { id: 'email', label: 'Email', url: 'mailto:son.nt.65cntt@ntu.edu.vn' },
 ],
 ```
 
-- URL để trống (`''`) sẽ hiển thị trạng thái **“đang cập nhật”**: icon vẫn còn, nhưng
-  không điều hướng và được thông báo qua `aria-disabled` / `title`.
-- Link `http(s)` mở tab mới với `rel="noopener noreferrer"`; `mailto:` mở ứng dụng mail.
-- Link portfolio nằm ở `portfolioUrl` trong cùng file.
+- Link `http(s)` (`Facebook`, `Discord`, `Zalo`, `Steam`, `GitHub`) mở tab mới với
+  `target="_blank"` + `rel="noopener noreferrer"`; `mailto:` (`Email`) mở ứng dụng mail.
+- SVG `aria-hidden="true" focusable="false"`; không còn trạng thái cập nhật.
+- Logo Facebook, Discord, Zalo, Steam, GitHub, Email là icon Simple Icons/local.
+- Link `Hồ sơ ↗` (`data-profile-portfolio`) nằm ở meta cuối card, `portfolioUrl` trong
+  cùng file `assets/profile.js`; nhãn tiếng Việt **Hồ sơ ↗** (không còn nhãn `Portfolio`).
+
+### Bộ đếm lượt xem (Abacus)
+
+- Meta góc dưới card có ba mục: vị trí, **lượt xem** (icon mắt + số, `aria-label`/
+  `title` `Lượt xem trang`, sau khi tải `Lượt xem: N`), và `Hồ sơ ↗`.
+- `initViews()` trong `assets/site.js` gọi
+  `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`
+  (`cache: 'no-store'`, `Accept: application/json`, `AbortController` timeout 5s).
+- **Bộ đếm toàn cục (global)**: **mỗi lần tải trang +1**; số hiển thị là giá trị thật
+  từ API, định dạng `Intl.NumberFormat('vi-VN')`. Không bịa số.
+- **Production key: `son-links-nts/visits`.**
+- Nếu request lỗi / `!response.ok` / JSON không hợp lệ / `value` không hữu hạn hoặc `< 0`
+  / quá 5s, phần tử giữ `hidden`, không hiện `0` hay `—` như dữ liệu thật.
+- **Không cookie, không `localStorage`** cho bộ đếm; không backend riêng.
 
 ## Ghi chú
 
-- Trang chỉ chạy local, **chưa được deploy** và không có backend.
-- Không có màn hình “click to enter”, không có số lượt xem hay thống kê giả.
+- Trang chỉ chạy local, **chưa được deploy** và không có backend riêng.
+- Không có màn hình “click to enter”, không có thống kê giả; số lượt xem lấy từ API
+  Abacus toàn cục (`son-links-nts/visits`), ẩn khi không lấy được.
 - Có hỗ trợ `prefers-reduced-motion: reduce`: video nền và bìa player dừng (bìa hiển thị
   poster tĩnh), decoration và glow pulse của tên dừng, hiệu ứng vào trang tắt; glow tĩnh
   của tên vẫn giữ.

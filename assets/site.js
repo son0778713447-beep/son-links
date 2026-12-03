@@ -481,10 +481,48 @@ export function initMotionPreference() {
   }
 }
 
+const VIEWS_URL = 'https://abacus.jasoncameron.dev/hit/son-links-nts/visits';
+const VIEWS_TIMEOUT_MS = 5000;
+
+export async function initViews() {
+  const container = document.querySelector('[data-views]');
+  const countElement = document.querySelector('[data-view-count]');
+  if (!container || !countElement) return;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), VIEWS_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(VIEWS_URL, {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error(`Abacus responded ${response.status}`);
+
+    const data = await response.json();
+    const value = data && typeof data === 'object' ? data.value : undefined;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      throw new Error('Abacus returned an invalid value');
+    }
+
+    const formatted = new Intl.NumberFormat('vi-VN').format(value);
+    countElement.textContent = formatted;
+    container.removeAttribute('hidden');
+    container.setAttribute('aria-label', `Lượt xem: ${formatted}`);
+    container.setAttribute('title', `Lượt xem: ${formatted}`);
+  } catch {
+    // Leave the counter hidden; never show a fake number.
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 function boot() {
   initProfile();
   initAudio();
   initMotionPreference();
+  initViews();
 }
 
 if (document.readyState === 'loading') {
