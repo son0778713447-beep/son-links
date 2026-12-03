@@ -83,7 +83,8 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   370px`); ở `max-width: 359px` icon co còn `32×32` và gap `6px` để bảy icon vừa một
   hàng trong bề rộng nội dung card `320px`; màu `#7b7bff` + glow xanh; tất cả bảy icon
   là link live.
-- Nút Zalo dùng logo **Simple Icons Zalo wordmark** (`fill="currentColor"`, không nền).
+- Nút Zalo dùng **wordmark Zalo** (Simple Icons) khắc rỗng trong badge tròn đặc
+  `currentColor`, đồng bộ với icon Facebook.
 - Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí + bộ đếm lượt xem
   gói trong nhóm trái `.meta-left` (`inline-flex`, `align-items: center`, `gap: 7px`,
   `min-width: 0`); `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,

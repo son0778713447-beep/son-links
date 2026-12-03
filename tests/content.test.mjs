@@ -278,6 +278,8 @@ test('seven social controls are live links with no pending markers', async () =>
 
   const zaloPath = socialControl(html, 'zalo').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
   assert.ok(zaloPath.startsWith('M12.49 10.2722'), 'Zalo wordmark path');
+  assert.match(socialControl(html, 'zalo'), /<circle[^>]*\bfill="currentColor"/i, 'Zalo badge circle');
+  assert.match(socialControl(html, 'zalo'), /<mask[^>]*\bid="zalo-badge-mask"/i, 'Zalo badge mask');
   const tiktokPath = socialControl(html, 'tiktok').match(/<path[^>]*\bd="([^"]+)"/i)?.[1] ?? '';
   assert.ok(tiktokPath.startsWith('M12.525.02'), 'TikTok logo path');
 });

@@ -239,7 +239,7 @@ socials: [
 - Link `http(s)` (`Facebook`, `Discord`, `TikTok`, `Zalo`, `Steam`, `GitHub`) mở tab mới với
   `target="_blank"` + `rel="noopener noreferrer"`; `mailto:` (`Email`) mở ứng dụng mail.
 - SVG `aria-hidden="true" focusable="false"`; không còn trạng thái cập nhật.
-- Logo Facebook, Discord, TikTok, Zalo, Steam, GitHub, Email là icon Simple Icons/local; nút Zalo dùng **Simple Icons Zalo wordmark**.
+- Logo Facebook, Discord, TikTok, Zalo, Steam, GitHub, Email là icon Simple Icons/local; nút Zalo dùng **wordmark Zalo** (Simple Icons) khắc rỗng trong badge tròn đặc, đồng bộ với Facebook.
 - Icon `36px`, gap `9px`; ở `max-width: 359px` icon co còn `32px` và gap `6px` để bảy
   icon vừa một hàng trong bề rộng nội dung card `320px`.
 - Link `Hồ sơ ↗` (`data-profile-portfolio`) nằm ở meta cuối card, `portfolioUrl` trong
