@@ -160,8 +160,15 @@ audio: {
   `profile.audio.loop !== false`. `profile.audio.loop` mặc định `true`.
 - `<audio data-audio preload="metadata" autoplay>` **không** có `loop` attribute; JS set
   `audio.loop`.
-- Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Không có cách nào trang
-  vượt qua chính sách autoplay của trình duyệt; đây không phải autoplay giả.
+- Nhạc **tự phát khi mở trang** khi trình duyệt cho phép; JS cố gắng `audio.play()`.
+  `autoplay` vẫn nằm trong markup theo spec, nên với chính sách autoplay dễ dãi trình
+  duyệt có thể phát nhạc **trước khi gate được đóng**; gate chỉ là lớp UX, không phải
+  khóa âm thanh cứng. Trang không thể vượt qua chính sách autoplay của trình duyệt.
+- **Lỗi media** (`error`: thiếu file, remote/CDN lỗi, decode lỗi, offline): tự động bỏ
+  qua track lỗi sang track kế tiếp (wrap), tối đa **một vòng playlist**; nếu mọi track
+  đều lỗi thì dừng ở trạng thái paused, không lặp request vô hạn. Chỉ lỗi
+  `NotAllowedError` từ `play()` mới bật listener một lần `pointerdown`/`keydown` để mở
+  khóa autoplay; lỗi media khác gỡ listener này.
 
 ### Màn hình chào (intro gate)
 
@@ -181,12 +188,15 @@ audio: {
   `audio.play()` ngay trong cử chỉ**, focus về `main` (`tabindex=-1`, `preventScroll`);
   `cancel` (Escape) `preventDefault` + cùng đường đóng. Không hiện lại trong lần tải này;
   **không** lưu `localStorage`/`sessionStorage` để bỏ qua khi reload.
-- Khi có gate, `initAudio()` **không** gọi `attemptAutoplay()` lúc tải, chờ cử chỉ đóng gate
-  để phát. Vì cử chỉ đóng gate là tương tác thật, `audio.play()` phát ngay dưới chính sách
-  autoplay bình thường. Nếu `showModal` không khả dụng/ném lỗi (hoặc không có gate), quay
-  về hành vi `attemptAutoplay()`. Nếu `audio.play()` sau gate bị từ chối, gắn lại listener
-  một lần `pointerdown`/`keydown` (`unlockAutoplay`, trừ nút `[data-play]`) làm lưới an toàn;
-  sau khi phát được gỡ listener, **không tự phát lại** sau khi người dùng đã dừng.
+- Khi có gate, `initAudio()` **không** gọi `attemptAutoplay()` của JS lúc tải, chờ cử chỉ
+  đóng gate để phát. Gate là lớp UX, **không** phải khóa âm thanh cứng: `autoplay` vẫn có
+  trong markup nên trình duyệt với chính sách autoplay dễ dãi có thể phát trước khi đóng
+  gate; trang không thể vượt qua chính sách autoplay của trình duyệt. Nếu `showModal`
+  không khả dụng/ném lỗi (hoặc không có gate), quay về hành vi `attemptAutoplay()`. Nếu
+  `audio.play()` sau gate bị từ chối bởi autoplay policy (`NotAllowedError`), gắn lại
+  listener một lần `pointerdown`/`keydown` (`unlockAutoplay`, trừ nút `[data-play]`) làm
+  lưới an toàn; sau khi phát được gỡ listener, **không tự phát lại** sau khi người dùng
+  đã dừng. Lỗi media không bật listener này; chúng đi qua đường bỏ qua track lỗi ở trên.
 - `<audio data-audio preload="metadata" autoplay>` vẫn có `autoplay`; không có `loop`
   attribute, JS set `audio.loop` theo độ dài playlist.
 
