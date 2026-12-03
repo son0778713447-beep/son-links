@@ -266,7 +266,8 @@ socials: [
 
 ## Ghi chú
 
-- Trang chỉ chạy local, **chưa được deploy** và không có backend riêng.
+- Trang đã deploy tại **https://son0778713447-beep.github.io/son-links/** (GitHub Pages,
+  nhánh `main`, repo `son0778713447-beep/son-links`); không có backend riêng.
 - Không có màn hình “click to enter”, không có thống kê giả; số lượt xem lấy từ API
   Abacus toàn cục (`son-links-nts/visits-2026`), ẩn khi không lấy được.
 - Có hỗ trợ `prefers-reduced-motion: reduce`: video nền và bìa player dừng (bìa hiển thị
