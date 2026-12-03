@@ -28,12 +28,7 @@ test('profile uses Sơn identity, the personal avatar and the animated cover', (
   assert.equal(profile.avatar, 'assets/avatar.webp');
   assert.equal(profile.cover.src, 'assets/cover.mp4');
   assert.equal(profile.cover.poster, 'assets/cover-poster.webp');
-  assert.equal(
-    profile.audio.src,
-    'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
-  );
   assert.equal(profile.audio.loop, true);
-  assert.match(profile.audio.title, /董唧唧/);
 });
 
 test('socials list six live links in order', () => {
@@ -58,6 +53,47 @@ test('socials list six live links in order', () => {
   assert.ok(!JSON.stringify(profile.socials).toLowerCase().includes('telegram'));
 });
 
+test('audio is a six-track playlist; first remote Chinese track, five local MP3s', () => {
+  const tracks = profile.audio.tracks;
+
+  assert.ok(Array.isArray(tracks), 'profile.audio.tracks must be an array');
+  assert.equal(tracks.length, 6, 'playlist must have exactly six tracks');
+
+  for (const track of tracks) {
+    assert.equal(typeof track.title, 'string', `missing title: ${track.src}`);
+    assert.ok(track.title.trim().length > 0, `empty title: ${track.src}`);
+    assert.equal(typeof track.artist, 'string', `missing artist: ${track.src}`);
+    assert.ok(track.artist.trim().length > 0, `empty artist: ${track.src}`);
+    assert.equal(typeof track.lang, 'string', `missing lang: ${track.src}`);
+    assert.ok(track.lang.trim().length > 0, `empty lang: ${track.src}`);
+  }
+
+  // first track: remote Chinese song from the reference
+  assert.equal(
+    tracks[0].src,
+    'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
+  );
+  assert.equal(tracks[0].title, '一点点（为什么晚上总是有星星）');
+  assert.equal(tracks[0].artist, '董唧唧');
+  assert.equal(tracks[0].lang, 'zh-CN');
+  assert.match(tracks[0].title + tracks[0].artist, /董唧唧/);
+
+  // the other five are local MP3s with the exact names
+  const localSrcs = tracks.slice(1).map((track) => track.src);
+  assert.deepEqual(localSrcs, [
+    'assets/music/love-is-a-beautiful-pain.mp3',
+    'assets/music/co-chut-ngot-ngao.mp3',
+    'assets/music/bien-dao-va-em.mp3',
+    'assets/music/despacito.mp3',
+    'assets/music/kawaiikute-gomen.mp3',
+  ]);
+  for (const src of localSrcs) {
+    assert.ok(src.startsWith('assets/music/'), `not a local music asset: ${src}`);
+    assert.ok(src.endsWith('.mp3'), `not an MP3: ${src}`);
+    assertLocalAsset(src);
+  }
+});
+
 test('local personal assets exist and old placeholders are gone', () => {
   for (const asset of [
     'assets/avatar.webp',
@@ -71,6 +107,11 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/fonts/be-vietnam-pro-400.woff2',
     'assets/fonts/be-vietnam-pro-500.woff2',
     'assets/fonts/be-vietnam-pro-600.woff2',
+    'assets/music/love-is-a-beautiful-pain.mp3',
+    'assets/music/co-chut-ngot-ngao.mp3',
+    'assets/music/bien-dao-va-em.mp3',
+    'assets/music/despacito.mp3',
+    'assets/music/kawaiikute-gomen.mp3',
   ]) {
     assertLocalAsset(asset);
   }
@@ -157,11 +198,22 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(html, /class="player-title"[^>]*data-audio-title/i);
   assert.match(html, /class="player-timeline"/i);
   assert.match(html, /class="player-controls"/i);
-  assert.match(html, /data-rewind/);
+  // previous / next track buttons (no more ±10s skip)
+  assert.match(html, /data-prev-track/);
+  assert.match(html, /aria-label="Bài trước"/);
+  assert.match(html, /title="Bài trước"/);
   assert.match(html, /data-play/);
-  assert.match(html, /data-forward/);
+  assert.match(html, /data-next-track/);
+  assert.match(html, /aria-label="Bài tiếp theo"/);
+  assert.match(html, /title="Bài tiếp theo"/);
+  assert.doesNotMatch(html, /data-rewind/);
+  assert.doesNotMatch(html, /data-forward/);
+  // no ±10s skip labels remain
+  assert.doesNotMatch(html, /Tua lại 10 giây/);
+  assert.doesNotMatch(html, /Tua tới 10 giây/);
+  // <audio>: JS owns looping; keep autoplay + preload; no static src; no loop attr
   assert.match(html, /<audio[^>]+preload="metadata"/);
-  assert.match(html, /<audio[^>]+\bloop\b/);
+  assert.doesNotMatch(html, /<audio\b[^>]*\bloop\b/i);
   assert.match(html, /<audio[^>]+data-audio/);
   assert.match(html, /<audio[^>]+\bautoplay\b/);
   assert.doesNotMatch(html, /<audio[^>]+\bsrc=/);
@@ -396,8 +448,15 @@ test('site.js hydrates content, pauses video for reduced motion and controls aud
   assert.match(js, /addEventListener\(['"]canplay['"]/i);
 
   assert.match(js, /export\s+function\s+initAudio\s*\(/);
-  assert.match(js, /profile\.audio\.src/);
-  assert.match(js, /profile\.audio\.loop/);
+  assert.match(js, /profile\.audio\?\.src/);
+  assert.match(js, /profile\.audio\?\.loop/);
+  // playlist logic
+  assert.match(js, /\btracks\b/);
+  assert.match(js, /\btrackIndex\b/);
+  assert.match(js, /loadTrack/);
+  assert.match(js, /ended/);
+  assert.match(js, /data-prev-track/);
+  assert.match(js, /data-next-track/);
   assert.match(js, /audio\.play\(\)/);
   assert.match(js, /audio\.volume/);
   assert.match(js, /volumechange/);

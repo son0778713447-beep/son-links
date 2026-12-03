@@ -5,7 +5,6 @@ const PENDING_MESSAGE = 'đang cập nhật';
 const PLAY_LABEL = 'Phát nhạc';
 const PAUSE_LABEL = 'Tạm dừng nhạc';
 const SEEK_MAX = 1000;
-const SKIP_SECONDS = 10;
 const VOLUME_KEY = 'son-links-volume';
 const DEFAULT_VOLUME = 0.8;
 const guardedControls = new WeakSet();
@@ -91,7 +90,7 @@ export function initProfile() {
   setText(root, '[data-profile-name]', profile.name);
   setText(root, '[data-profile-bio]', profile.bio);
   setText(root, '[data-profile-location]', profile.location);
-  setText(root, '[data-audio-title]', profile.audio?.title);
+  setText(root, '[data-audio-title]', profile.audio.tracks[0].title);
 
   const avatar = root.querySelector('[data-profile-avatar]');
   if (avatar) {
@@ -158,8 +157,9 @@ export function initAudio() {
   const currentTimeLabel = player.querySelector('[data-current-time]');
   const durationLabel = player.querySelector('[data-duration]');
   const playButton = player.querySelector('[data-play]');
-  const rewindButton = player.querySelector('[data-rewind]');
-  const forwardButton = player.querySelector('[data-forward]');
+  const prevButton = player.querySelector('[data-prev-track]');
+  const nextButton = player.querySelector('[data-next-track]');
+  const titleElement = player.querySelector('[data-audio-title]');
   const playIcon = playButton?.querySelector('[data-icon-play]');
   const pauseIcon = playButton?.querySelector('[data-icon-pause]');
   const volumeControl = document.querySelector('[data-volume-control]');
@@ -171,8 +171,14 @@ export function initAudio() {
   const lowVolumeIcon = document.querySelector('[data-icon-volume-low]');
   const highVolumeIcon = document.querySelector('[data-icon-volume-high]');
 
-  audio.src = profile.audio.src;
-  audio.loop = profile.audio.loop === true;
+  // ---- Playlist ----
+  const tracks = Array.isArray(profile.audio?.tracks) && profile.audio.tracks.length
+    ? profile.audio.tracks
+    : [{ src: profile.audio?.src, title: profile.audio?.title, artist: profile.audio?.artist, lang: profile.audio?.lang }].filter((track) => track.src);
+  let trackIndex = 0;
+
+  // JS owns looping: a single-track playlist loops; a multi-track playlist wraps via `ended`.
+  audio.loop = tracks.length === 1 && profile.audio?.loop !== false;
 
   // Restore volume before any playback attempt; 0 means muted.
   audio.volume = readStoredVolume();
@@ -237,6 +243,41 @@ export function initAudio() {
     if (playIcon) playIcon.toggleAttribute('hidden', playing);
     if (pauseIcon) pauseIcon.toggleAttribute('hidden', !playing);
     if (playing) disarmAutoplayUnlock();
+  }
+
+  function trackLabel(track) {
+    return track.artist ? `${track.title} · ${track.artist}` : track.title;
+  }
+
+  function loadTrack(index, { play = false } = {}) {
+    if (!tracks.length) return;
+
+    // wrap index into 0..tracks.length - 1
+    const length = tracks.length;
+    trackIndex = ((index % length) + length) % length;
+
+    const track = tracks[trackIndex];
+
+    audio.src = track.src;
+    audio.load();
+
+    if (titleElement) {
+      titleElement.textContent = trackLabel(track);
+      titleElement.lang = track.lang ?? '';
+    }
+
+    // reset timeline for the fresh track
+    if (seek) {
+      seek.value = 0;
+      seek.disabled = true;
+    }
+    if (currentTimeLabel) currentTimeLabel.textContent = '0:00';
+    if (durationLabel) durationLabel.textContent = '--:--';
+
+    syncTime();
+    syncPlayState();
+
+    if (play) audio.play().catch(() => {});
   }
 
   // ---- Autoplay with one-time gesture fallback ----
@@ -305,13 +346,6 @@ export function initAudio() {
     syncPlayState();
   }
 
-  function seekTo(seconds) {
-    const duration = knownDuration();
-    if (duration <= 0) return;
-    audio.currentTime = Math.min(duration, Math.max(0, seconds));
-    syncTime();
-  }
-
   if (playButton) {
     playButton.addEventListener('click', togglePlayback);
   }
@@ -366,13 +400,9 @@ export function initAudio() {
     });
   }
 
-  if (rewindButton) {
-    rewindButton.addEventListener('click', () => seekTo(audio.currentTime - SKIP_SECONDS));
-  }
-
-  if (forwardButton) {
-    forwardButton.addEventListener('click', () => seekTo(audio.currentTime + SKIP_SECONDS));
-  }
+  // previous / next track (wrap around); no ±10s skip
+  prevButton.addEventListener('click', () => loadTrack(trackIndex - 1, { play: true }));
+  nextButton.addEventListener('click', () => loadTrack(trackIndex + 1, { play: true }));
 
   audio.addEventListener('loadedmetadata', syncTime);
   audio.addEventListener('durationchange', syncTime);
@@ -381,6 +411,14 @@ export function initAudio() {
   audio.addEventListener('pause', syncPlayState);
   audio.addEventListener('ended', syncPlayState);
   audio.addEventListener('volumechange', syncVolume);
+
+  // auto-advance to the next track when one finishes (wraps last -> first)
+  audio.addEventListener('ended', () => {
+    if (tracks.length > 1) loadTrack(trackIndex + 1, { play: true });
+  });
+
+  // initial track; must have a source before the intro gate / autoplay runs
+  loadTrack(0);
 
   setVolumePanelOpen(false);
   syncTime();

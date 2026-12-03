@@ -37,8 +37,10 @@ không phải dependency mới.
   ẩn khi lỗi, **không cookie, không `localStorage`**.
 - Avatar: `assets/avatar.webp` (ảnh cá nhân, crop vuông 512×512 từ ảnh người dùng gửi).
 - Decoration: `assets/avatar-decoration.png` (asset gốc của reference).
-- Nhạc: track gốc của reference, phát qua URL remote; **tự phát khi mở trang** với
-  fallback một lần `pointerdown`/`keydown` khi trình duyệt chặn autoplay.
+- Nhạc: **playlist 6 track**. Track 1 là track gốc của reference (URL remote); năm track
+  còn lại là MP3 local `assets/music/*.mp3`. Mỗi track có `src`, `title`, `artist`, `lang`.
+  **Tự phát khi mở trang** với fallback một lần `pointerdown`/`keydown` khi trình duyệt
+  chặn autoplay.
 - Bìa player: `assets/cover.mp4` (video Silver Wolf do người dùng cung cấp, 256×256,
   11,4 giây, không tiếng, lặp lại) + `assets/cover-poster.webp` làm poster.
 
@@ -89,7 +91,7 @@ không phải dependency mới.
 - Khoảng cách artwork → nội dung `15px`.
 - Title `17px/500`, màu cyan, một dòng, ellipsis.
 - Hàng dưới cao `34px`: thời gian `16.5px` màu cyan 70%, seek 2px, controls phẳng
-  (rewind 26px, play 34px, forward 26px), không nền, không border.
+  (previous 26px, play 34px, next 26px), không nền, không border.
 - Ở ≤370px: timeline dùng `gap: 5px`, thời gian `15px`, controls `margin-left: 0` để
   không bị cắt.
 - Nút play/pause trong player đồng bộ trạng thái; nút loa góc trên trái điều chỉnh âm lượng.
@@ -118,8 +120,8 @@ không phải dependency mới.
 - Lớp `assets/dot.png` lặp lại full viewport, `z-index: -1`.
 - Cursor gốc `assets/cursor.png` chỉ bật trên thiết bị có pointer chính xác.
 - Asset nhỏ lưu cục bộ: avatar, decoration, cover MP4 + poster, dot, sparkle, cursor,
-  Satoshi + Be Vietnam Pro (fallback chữ tiếng Việt "Satoshi VN").
-- Video nền và audio dùng URL remote của reference để tránh repo phình to.
+  Satoshi + Be Vietnam Pro (fallback chữ tiếng Việt "Satoshi VN"), năm MP3 `assets/music/*.mp3`.
+- Video nền dùng URL remote của reference; audio: track 1 URL remote + năm MP3 local.
 - Bìa player local rất nhẹ (khoảng 108 KB) nên không cần đưa lên remote.
 
 ## 5. Motion
@@ -157,7 +159,10 @@ không phải dependency mới.
   nếu `audio.play()` sau gate bị từ chối → listener một lần `pointerdown`/`keydown`
   (`unlockAutoplay`, trừ `[data-play]`) lưới an toàn, gỡ khi phát được, không tự phát lại
   sau khi dừng; không vượt qua chính sách autoplay.
-- Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, rewind/forward 10 giây.
+- Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, **Bài trước/Bài
+  tiếp theo** (chuyển track, không còn tua ±10 giây); **auto-advance** hết track → track
+  kế + **wrap**; tiêu đề `title · artist` + `lang` cập nhật; `<audio ... autoplay
+  preload="metadata">` không `loop` attribute, JS set `audio.loop`.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.
 - Bàn phím: skip link, focus ring, Enter/Space trên button, arrow keys trên seek.
@@ -184,6 +189,11 @@ E:\son-links\
     fonts\be-vietnam-pro-400.woff2
     fonts\be-vietnam-pro-500.woff2
     fonts\be-vietnam-pro-600.woff2
+    music\love-is-a-beautiful-pain.mp3
+    music\co-chut-ngot-ngao.mp3
+    music\bien-dao-va-em.mp3
+    music\despacito.mp3
+    music\kawaiikute-gomen.mp3
   tests\content.test.mjs
   tools\serve.mjs
   README.md
@@ -192,7 +202,8 @@ E:\son-links\
 
 - Static HTML/CSS/JS, không framework, không build step.
 - `assets/profile.js` là nguồn dữ liệu duy nhất cho tên, bio, avatar, bìa player, nhạc và social.
-- Video/audio remote; mọi asset còn lại local.
+- Video nền remote; audio: track 1 remote + năm MP3 local `assets/music/*.mp3`; mọi asset còn
+  lại local.
 - Không deploy, không push.
 
 ## 8. Kiểm tra
@@ -202,7 +213,7 @@ E:\son-links\
 - Avatar cá nhân hiển thị tròn, decoration đúng vị trí.
 - Video nền chạy, bìa player lặp lại, decoration và tên có motion.
 - Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
-- Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek/rewind/forward hoạt động; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
+- Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek hoạt động; **Bài trước/Bài tiếp theo** chuyển track + auto-advance + wrap; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
 - Sáu social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
 - Console không lỗi; request local không 404.
 - So screenshot với reference tại 390×844 và 1440×900.

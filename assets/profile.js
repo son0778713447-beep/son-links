@@ -11,10 +11,45 @@ export const profile = {
     poster: 'assets/cover-poster.webp',
   },
   audio: {
-    src: 'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
-    title: '一点点（为什么晚上总是有星星）- 董唧唧',
-    artist: '董唧唧',
     loop: true,
+    tracks: [
+      {
+        src: 'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
+        title: '一点点（为什么晚上总是有星星）',
+        artist: '董唧唧',
+        lang: 'zh-CN',
+      },
+      {
+        src: 'assets/music/love-is-a-beautiful-pain.mp3',
+        title: 'Love is a Beautiful Pain',
+        artist: 'Hiểu Phong',
+        lang: 'en',
+      },
+      {
+        src: 'assets/music/co-chut-ngot-ngao.mp3',
+        title: 'Có Chút Ngọt Ngào (有點甜)',
+        artist: 'Uông Tô Lang ft. BY2',
+        lang: 'vi',
+      },
+      {
+        src: 'assets/music/bien-dao-va-em.mp3',
+        title: 'Biển Đảo Và Em (海屿你)',
+        artist: 'Mã Dã / Crabbit',
+        lang: 'vi',
+      },
+      {
+        src: 'assets/music/despacito.mp3',
+        title: 'Despacito',
+        artist: 'Luis Fonsi & Daddy Yankee ft. Justin Bieber',
+        lang: 'es',
+      },
+      {
+        src: 'assets/music/kawaiikute-gomen.mp3',
+        title: '可愛くてごめん',
+        artist: 'HoneyWorks feat. ちゅーたん (CV: 早見沙織)',
+        lang: 'ja',
+      },
+    ],
   },
   socials: [
     { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN' },
