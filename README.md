@@ -49,19 +49,32 @@ E:\son-links\
     fonts\be-vietnam-pro-400.woff2 # Be Vietnam Pro 400 (fallback chữ tiếng Việt "Satoshi VN")
     fonts\be-vietnam-pro-500.woff2 # Be Vietnam Pro 500 (fallback chữ tiếng Việt "Satoshi VN")
     fonts\be-vietnam-pro-600.woff2 # Be Vietnam Pro 600 (fallback chữ tiếng Việt "Satoshi VN")
+    music\                    # năm MP3 local của playlist
+      love-is-a-beautiful-pain.mp3
+      co-chut-ngot-ngao.mp3
+      bien-dao-va-em.mp3
+      despacito.mp3
+      kawaiikute-gomen.mp3
   tests\content.test.mjs      # kiểm tra nội dung, asset, audio và accessibility
   tools\serve.mjs             # static server có HTTP Range
 ```
 
-Video nền và nhạc dùng URL remote của reference để repo không phình to:
+Video nền dùng URL remote của reference; nhạc là playlist 6 track: track 1 dùng URL remote
+của reference, năm track còn lại là MP3 local trong `assets/music/`:
 
 ```text
 https://r2.guns.lol/10fc444a-76ee-44b7-8a87-8e20af33635c.mov
 https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3
+assets/music/love-is-a-beautiful-pain.mp3
+assets/music/co-chut-ngot-ngao.mp3
+assets/music/bien-dao-va-em.mp3
+assets/music/despacito.mp3
+assets/music/kawaiikute-gomen.mp3
 ```
 
-Trang cần mạng để tải video nền và nhạc. Các asset còn lại đều local; bìa player là
-`assets/cover.mp4` (256×256, không tiếng, khoảng 108 KB) nên tải rất nhẹ.
+Trang cần mạng để tải video nền và track nhạc remote; năm MP3 local chạy offline. Các asset
+còn lại đều local; bìa player là `assets/cover.mp4` (256×256, không tiếng, khoảng 108 KB)
+nên tải rất nhẹ.
 
 ### Font
 
@@ -112,20 +125,42 @@ luôn `muted` và `loop`; video không có tiếng nên không ảnh hưởng đ
 
 ## Thay nhạc nền
 
-Sửa `audio` trong `assets/profile.js`:
+Player là **playlist 6 track**. Sửa `audio` trong `assets/profile.js`:
 
 ```js
 audio: {
-  src: 'https://example.com/nhac-cua-ban.mp3',
-  title: 'Tên bản nhạc',
-  artist: 'Tên nghệ sĩ',
   loop: true,
+  tracks: [
+    {
+      src: 'https://example.com/nhac-cua-ban.mp3', // hoặc local 'assets/music/...'
+      title: 'Tên bản nhạc',
+      artist: 'Tên nghệ sĩ',
+      lang: 'vi',
+    },
+    // thêm track khác...
+  ],
 },
 ```
 
-Có thể dùng file local trong `assets/` hoặc `media/`; giữ đường dẫn tương đối nếu chạy
-local. Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Không có cách nào trang
-vượt qua chính sách autoplay của trình duyệt; đây không phải autoplay giả.
+- Mỗi track cần `src` (remote hoặc local tương đối, không rename/re-encode file local),
+  `title` bắt buộc; `artist` (hiển thị `title · artist`) và `lang` (cập nhật `lang` của
+  tiêu đề, `title`/`artist`/`lang` được đồng bộ khi chuyển track).
+- **Sáu track**: track 1 là bài tiếng Trung gốc
+  `https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3`; năm track còn lại là MP3
+  local trong `assets/music/` (`love-is-a-beautiful-pain`, `co-chut-ngot-ngao`,
+  `bien-dao-va-em`, `despacito`, `kawaiikute-gomen`).
+- Nút **Bài trước** (`data-prev-track`, `aria-label="Bài trước"`) và **Bài tiếp theo**
+  (`data-next-track`, `aria-label="Bài tiếp theo"`) chuyển track (**không còn tua ±10 giây**);
+  chuyển track phát ngay, reset thời gian về `0:00`, `title`/`lang` cập nhật.
+- **Auto-advance**: hết track (`ended`) tự nhảy track kế tiếp và phát; **wrap**: track cuối
+  → track đầu, track đầu bấm “Bài trước” → track cuối.
+- **Loop**: `audio.loop = tracks.length === 1 && profile.audio.loop !== false;` — playlist
+  nhiều track **không** `loop`, dựa `ended` để wrap; chỉ một track thì `loop` khi
+  `profile.audio.loop !== false`. `profile.audio.loop` mặc định `true`.
+- `<audio data-audio preload="metadata" autoplay>` **không** có `loop` attribute; JS set
+  `audio.loop`.
+- Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Không có cách nào trang
+  vượt qua chính sách autoplay của trình duyệt; đây không phải autoplay giả.
 
 ### Màn hình chào (intro gate)
 
@@ -151,7 +186,8 @@ vượt qua chính sách autoplay của trình duyệt; đây không phải auto
   về hành vi `attemptAutoplay()`. Nếu `audio.play()` sau gate bị từ chối, gắn lại listener
   một lần `pointerdown`/`keydown` (`unlockAutoplay`, trừ nút `[data-play]`) làm lưới an toàn;
   sau khi phát được gỡ listener, **không tự phát lại** sau khi người dùng đã dừng.
-- `<audio data-audio preload="metadata" loop autoplay>` vẫn có `autoplay`.
+- `<audio data-audio preload="metadata" autoplay>` vẫn có `autoplay`; không có `loop`
+  attribute, JS set `audio.loop` theo độ dài playlist.
 
 ### Âm lượng
 
