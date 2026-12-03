@@ -228,7 +228,7 @@ socials: [
 - Link `http(s)` (`Facebook`, `Discord`, `Zalo`, `Steam`, `GitHub`) mở tab mới với
   `target="_blank"` + `rel="noopener noreferrer"`; `mailto:` (`Email`) mở ứng dụng mail.
 - SVG `aria-hidden="true" focusable="false"`; không còn trạng thái cập nhật.
-- Logo Facebook, Discord, Zalo, Steam, GitHub, Email là icon Simple Icons/local.
+- Logo Facebook, Discord, Zalo, Steam, GitHub, Email là icon Simple Icons/local; nút Zalo dùng **Simple Icons Zalo wordmark**.
 - Link `Hồ sơ ↗` (`data-profile-portfolio`) nằm ở meta cuối card, `portfolioUrl` trong
   cùng file `assets/profile.js`; nhãn tiếng Việt **Hồ sơ ↗** (không còn nhãn `Portfolio`).
 

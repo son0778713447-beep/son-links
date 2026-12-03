@@ -79,6 +79,7 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
   `#7b7bff` + glow xanh; tất cả sáu icon là link live.
+- Nút Zalo dùng logo **Simple Icons Zalo wordmark** (`fill="currentColor"`, không nền).
 - Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí + bộ đếm lượt xem
   gói trong nhóm trái `.meta-left` (`inline-flex`, `align-items: center`, `gap: 7px`,
   `min-width: 0`); `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,
