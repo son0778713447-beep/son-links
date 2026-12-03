@@ -319,7 +319,7 @@ test('view counter wires Abacus with graceful hidden fallback', async () => {
   assert.match(js, /function boot\(\)[\s\S]*?\binitViews\(\)/);
   assert.match(js, /\[data-views\]/);
   assert.match(js, /\[data-view-count\]/);
-  assert.match(js, /https:\/\/abacus\.jasoncameron\.dev\/hit\/son-links-nts\/visits/);
+  assert.match(js, /https:\/\/abacus\.jasoncameron\.dev\/hit\/son-links-nts\/visits-2026/);
   assert.match(js, /Intl\.NumberFormat\(['"]vi-VN['"]\)/);
   assert.match(js, /\bAbortController\b/);
   assert.match(js, /cache:\s*['"]no-store['"]/);

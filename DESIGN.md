@@ -33,9 +33,10 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   `https://www.tiktok.com/@son290620050`, Zalo `https://zalo.me/0389078582`,
   Steam `https://steamcommunity.com/profiles/76561199576549086`, GitHub
   `https://github.com/son0778713447-beep`, Email `mailto:son.nt.65cntt@ntu.edu.vn`.
-- Lượt xem: Abacus `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`,
-  **production key `son-links-nts/visits`**, toàn cục (**mỗi lần tải +1**), `Intl.NumberFormat('vi-VN')`,
-  ẩn khi lỗi, **không cookie, không `localStorage`**.
+- Lượt xem: Abacus `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits-2026`,
+  **production key `son-links-nts/visits-2026`**, toàn cục (**mỗi lần tải +1**), `Intl.NumberFormat('vi-VN')`,
+  ẩn khi lỗi, **không cookie, không `localStorage`**. Key tạo bằng `/create` để có admin
+  key reset về 0; key cũ `son-links-nts/visits` tạo bằng `/hit` không reset được.
 - Avatar: `assets/avatar.webp` (ảnh cá nhân, crop vuông 512×512 từ ảnh người dùng gửi).
 - Decoration: `assets/avatar-decoration.png` (asset gốc của reference).
 - Nhạc: **playlist 6 track**. Track 1 là track gốc của reference (URL remote); năm track

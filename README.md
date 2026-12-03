@@ -253,11 +253,13 @@ socials: [
   `title` `Lượt xem trang`, sau khi tải `Lượt xem: N`; `Hồ sơ ↗` vẫn căn phải; cả ba
   mục vẫn vừa 320px không tràn ngang.
 - `initViews()` trong `assets/site.js` gọi
-  `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`
+  `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits-2026`
   (`cache: 'no-store'`, `Accept: application/json`, `AbortController` timeout 5s).
 - **Bộ đếm toàn cục (global)**: **mỗi lần tải trang +1**; số hiển thị là giá trị thật
   từ API, định dạng `Intl.NumberFormat('vi-VN')`. Không bịa số.
-- **Production key: `son-links-nts/visits`.**
+- **Production key: `son-links-nts/visits-2026`.** Key này được tạo bằng `/create` nên
+  có admin key để reset về 0; key cũ `son-links-nts/visits` tạo bằng `/hit` không reset
+  được. Admin key chỉ lưu ngoài repo, không commit.
 - Nếu request lỗi / `!response.ok` / JSON không hợp lệ / `value` không hữu hạn hoặc `< 0`
   / quá 5s, phần tử giữ `hidden`, không hiện `0` hay `—` như dữ liệu thật.
 - **Không cookie, không `localStorage`** cho bộ đếm; không backend riêng.
@@ -266,7 +268,7 @@ socials: [
 
 - Trang chỉ chạy local, **chưa được deploy** và không có backend riêng.
 - Không có màn hình “click to enter”, không có thống kê giả; số lượt xem lấy từ API
-  Abacus toàn cục (`son-links-nts/visits`), ẩn khi không lấy được.
+  Abacus toàn cục (`son-links-nts/visits-2026`), ẩn khi không lấy được.
 - Có hỗ trợ `prefers-reduced-motion: reduce`: video nền và bìa player dừng (bìa hiển thị
   poster tĩnh), decoration và glow pulse của tên dừng, hiệu ứng vào trang tắt; glow tĩnh
   của tên vẫn giữ.

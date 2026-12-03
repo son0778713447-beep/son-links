@@ -556,7 +556,7 @@ export function initMotionPreference() {
   }
 }
 
-const VIEWS_URL = 'https://abacus.jasoncameron.dev/hit/son-links-nts/visits';
+const VIEWS_URL = 'https://abacus.jasoncameron.dev/hit/son-links-nts/visits-2026';
 const VIEWS_TIMEOUT_MS = 5000;
 
 export async function initViews() {
