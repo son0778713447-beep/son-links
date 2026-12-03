@@ -101,7 +101,8 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 - Artwork `65×65`, radius `10px`; là `<video>` bìa động, `object-fit: cover`, có poster.
 - Khoảng cách artwork → nội dung `15px`.
 - Title `17px/500`, màu cyan, một dòng, ellipsis.
-- Hàng dưới cao `34px`: thời gian `16.5px` màu cyan 70%, seek 2px, controls phẳng
+- Hàng dưới cao `34px`: thời gian `16.5px` màu cyan 70%, seek nhìn thấy 2px nhưng vùng
+  bấm cao `44px` (`margin: -13px 0` để thanh không xê dịch), controls phẳng
   (previous 26px, play 34px, next 26px), không nền, không border.
 - Ở ≤370px: timeline dùng `gap: 5px`, thời gian `15px`, controls `margin-left: 0` để
   không bị cắt.

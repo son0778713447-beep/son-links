@@ -418,6 +418,8 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.player-title\s*\{[^}]*font-size:\s*17px/i);
   assert.match(css, /\.player-title\s*\{[^}]*font-weight:\s*500/i);
   assert.match(css, /\.player-time\s*\{[^}]*font-size:\s*16\.5px/i);
+  assert.match(css, /\.player-seek\s*\{[^}]*height:\s*44px/i);
+  assert.match(css, /\.player-seek\s*\{[^}]*margin:\s*-13px\s+0/i);
   assert.match(css, /\.player-controls\s*\{[^}]*gap:\s*2px/i);
   assert.doesNotMatch(css, /\.player-controls\s*\{[^}]*background/i);
 
@@ -539,5 +541,5 @@ test('server and package support the clone assets', async () => {
   assert.match(readme, /r2\.guns\.lol\/10fc444a/i);
   assert.match(readme, /r2\.guns\.lol\/16d93932/i);
   assert.match(readme, /cover\.mp4/i);
-  assert.match(readme, /chưa được deploy|chưa deploy/i);
+  assert.match(readme, /https:\/\/son0778713447-beep\.github\.io\/son-links\//);
 });
