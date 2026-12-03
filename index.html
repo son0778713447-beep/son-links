@@ -9,12 +9,172 @@
       content="Trang liên kết của Nguyễn Trường Sơn, Backend Developer Intern · .NET & Web tại Nha Trang, Việt Nam."
     />
     <meta name="theme-color" content="#040713" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="assets/fonts/be-vietnam-pro-normal-400-f7ac1d.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
   </head>
   <body>
-    <main id="main">
-      <h1>Nguyễn Trường Sơn</h1>
-      <p>Backend Developer Intern · .NET &amp; Web</p>
-      <p>Sinh viên Công nghệ phần mềm ĐH Nha Trang. Đang thực tập .NET tại Sweetsoft.</p>
+    <a class="skip" href="#main">Bỏ qua điều hướng</a>
+
+    <header class="topbar">
+      <button class="sound" type="button" data-audio-toggle aria-label="Phát nhạc" aria-pressed="false" title="Phát nhạc">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 9.5h3.2L12 5.8v12.4l-4.8-3.7H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.3 7.3 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <main id="main" data-profile tabindex="-1">
+      <section class="card" aria-labelledby="profile-name">
+        <div class="avatar">
+          <img
+            src="assets/avatar-placeholder.svg"
+            alt="Ảnh đại diện tạm của Nguyễn Trường Sơn"
+            width="128"
+            height="128"
+            data-profile-avatar
+          />
+        </div>
+
+        <h1 id="profile-name" data-profile-name>Nguyễn Trường Sơn</h1>
+        <p class="role" data-profile-role>Backend Developer Intern · .NET &amp; Web</p>
+        <p class="bio" data-profile-bio>Sinh viên Công nghệ phần mềm ĐH Nha Trang. Đang thực tập .NET tại Sweetsoft.</p>
+
+        <nav class="socials" aria-label="Liên kết cá nhân">
+          <a
+            class="social is-pending"
+            data-social="facebook"
+            aria-label="Facebook"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            title="Đang cập nhật"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M13.6 21v-7.6h2.55l.38-2.96h-2.93V8.55c0-.86.24-1.44 1.47-1.44h1.57V4.46c-.27-.04-1.2-.12-2.28-.12-2.26 0-3.8 1.38-3.8 3.91v2.19H8v2.96h2.56V21h3.04z" fill="currentColor" />
+            </svg>
+          </a>
+          <a
+            class="social is-pending"
+            data-social="telegram"
+            aria-label="Telegram"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            title="Đang cập nhật"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M21.9 4.3c.2-.9-.5-1.5-1.4-1.2L2.7 10c-1 .4-1 1 .1 1.3l4.5 1.4 1.7 5.2c.2.6.4.8.8.8.4 0 .6-.2.9-.5l2.2-2.1 4.5 3.3c.8.5 1.4.2 1.6-.8l2.9-14.3zM9.6 14.2l8.2-5.2c.4-.3.8-.1.5.2l-6.7 6.1-.3 2.9-1.7-4z" fill="currentColor" />
+            </svg>
+          </a>
+          <a
+            class="social is-pending"
+            data-social="zalo"
+            aria-label="Zalo"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            title="Đang cập nhật"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 3.4c-5.2 0-9.4 3.6-9.4 8.1 0 2.4 1.2 4.6 3.2 6.1-.1.8-.5 1.9-1.2 2.9-.2.3 0 .7.4.6 1.5-.3 2.9-.9 3.8-1.5.9.2 1.9.4 2.9.4 5.2 0 9.4-3.6 9.4-8.1S17.2 3.4 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="8.2" cy="11.5" r="1.05" fill="currentColor" />
+              <circle cx="12" cy="11.5" r="1.05" fill="currentColor" />
+              <circle cx="15.8" cy="11.5" r="1.05" fill="currentColor" />
+            </svg>
+          </a>
+          <a
+            class="social is-pending"
+            data-social="steam"
+            aria-label="Steam"
+            role="link"
+            tabindex="0"
+            aria-disabled="true"
+            title="Đang cập nhật"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7.4 7.2h9.2c2.5 0 4.4 1.9 4.4 4.3 0 3.1-1.1 6.3-2.1 7.4-.8.9-2 .5-2.6-.4l-.9-1.4H8.6l-.9 1.4c-.6.9-1.8 1.3-2.6.4-1-1.1-2.1-4.3-2.1-7.4 0-2.4 1.9-4.3 4.4-4.3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M8 10.1v2.6M6.7 11.4h2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <circle cx="15.2" cy="10.7" r="1" fill="currentColor" />
+              <circle cx="17.3" cy="12.8" r="1" fill="currentColor" />
+            </svg>
+          </a>
+          <a
+            class="social"
+            data-social="github"
+            aria-label="GitHub"
+            href="https://github.com/son0778713447-beep"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.35.78 1.05.78 2.12 0 1.53-.01 2.76-.01 3.14 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" fill="currentColor" />
+            </svg>
+          </a>
+          <a
+            class="social"
+            data-social="email"
+            aria-label="Email"
+            href="mailto:son.nt.65cntt@ntu.edu.vn"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="3" y="5.2" width="18" height="13.6" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7" />
+              <path d="m4 7 8 5.5L20 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </nav>
+
+        <div class="meta">
+          <span data-profile-location>Nha Trang, Việt Nam</span>
+          <a
+            href="https://son0778713447-beep.github.io/cv/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-profile-portfolio
+          >Portfolio ↗</a>
+        </div>
+      </section>
+
+      <section class="player" aria-label="Trình phát nhạc" data-player>
+        <div class="player-art" aria-hidden="true"><span>S.</span></div>
+        <div class="player-body">
+          <p class="player-kicker">Nhạc nền</p>
+          <h2 class="player-title" data-audio-title>Midnight Signal</h2>
+          <p class="player-artist" data-audio-artist>Sơn Links · ambient placeholder</p>
+          <div class="player-timeline" aria-hidden="true">
+            <span class="player-bar"><span class="player-bar-fill"></span></span>
+            <span class="player-time"><span>0:00</span><span>--:--</span></span>
+          </div>
+          <div class="player-controls" aria-hidden="true">
+            <span class="player-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M11 6 5 12l6 6V6zM19 6l-6 6 6 6V6z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="player-btn player-btn--play">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M8 5.5v13l10-6.5-10-6.5z" fill="currentColor" />
+              </svg>
+            </span>
+            <span class="player-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M13 6v12l6-6-6-6zM5 6v12l6-6-6-6z" fill="currentColor" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <p class="sr-only" role="status" aria-live="polite" data-social-status></p>
     </main>
+
+    <script type="module" src="assets/site.js"></script>
   </body>
 </html>

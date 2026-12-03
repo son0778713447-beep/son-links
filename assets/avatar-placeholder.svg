@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="avatar-title avatar-desc">
+  <title id="avatar-title">Ảnh đại diện tạm của Nguyễn Trường Sơn</title>
+  <desc id="avatar-desc">Hình tròn nền xanh đêm, vòng quỹ đạo cyan, các ngôi sao nhỏ và chữ S. ở giữa.</desc>
+  <defs>
+    <radialGradient id="avatar-bg" cx="38%" cy="28%" r="82%">
+      <stop offset="0" stop-color="#173f6b" />
+      <stop offset="0.48" stop-color="#0a1f3d" />
+      <stop offset="1" stop-color="#03060f" />
+    </radialGradient>
+    <linearGradient id="avatar-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00c8ff" stop-opacity="0.1" />
+      <stop offset="0.48" stop-color="#8df0ff" />
+      <stop offset="1" stop-color="#00c8ff" stop-opacity="0.15" />
+    </linearGradient>
+    <radialGradient id="avatar-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0.55" stop-color="#00c8ff" stop-opacity="0" />
+      <stop offset="1" stop-color="#00c8ff" stop-opacity="0.22" />
+    </radialGradient>
+    <clipPath id="avatar-clip">
+      <circle cx="256" cy="256" r="250" />
+    </clipPath>
+  </defs>
+  <circle cx="256" cy="256" r="256" fill="#040713" />
+  <g clip-path="url(#avatar-clip)">
+    <circle cx="256" cy="256" r="250" fill="url(#avatar-bg)" />
+    <circle cx="256" cy="256" r="250" fill="url(#avatar-glow)" />
+    <ellipse cx="256" cy="256" rx="222" ry="122" fill="none" stroke="url(#avatar-ring)" stroke-width="3" transform="rotate(-24 256 256)" opacity="0.85" />
+    <ellipse cx="256" cy="256" rx="196" ry="196" fill="none" stroke="#00c8ff" stroke-opacity="0.12" stroke-width="1.5" />
+    <circle cx="256" cy="256" r="166" fill="none" stroke="#8df0ff" stroke-opacity="0.08" stroke-width="1" />
+    <g fill="#bdefff">
+      <circle cx="104" cy="118" r="3" opacity="0.8" />
+      <circle cx="402" cy="96" r="2.4" opacity="0.65" />
+      <circle cx="430" cy="338" r="3.2" opacity="0.7" />
+      <circle cx="92" cy="350" r="2.2" opacity="0.55" />
+      <circle cx="164" cy="72" r="1.8" opacity="0.5" />
+      <circle cx="356" cy="420" r="2" opacity="0.45" />
+    </g>
+    <g fill="#8df0ff">
+      <path d="M142 150l4.5 13.5L160 168l-13.5 4.5L142 186l-4.5-13.5L124 168l13.5-4.5z" opacity="0.75" />
+      <path d="M382 250l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" opacity="0.5" />
+    </g>
+    <circle cx="453" cy="196" r="7" fill="#8df0ff" opacity="0.9" />
+    <circle cx="453" cy="196" r="15" fill="#00c8ff" opacity="0.18" />
+    <text x="256" y="330" text-anchor="middle" font-family="'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif" font-size="210" font-weight="600" letter-spacing="-12" fill="#f4fbff">S<tspan fill="#00c8ff">.</tspan></text>
+  </g>
+  <circle cx="256" cy="256" r="252" fill="none" stroke="#00c8ff" stroke-opacity="0.4" stroke-width="2" />
+</svg>
