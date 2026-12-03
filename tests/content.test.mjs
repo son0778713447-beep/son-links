@@ -104,9 +104,9 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/sparkle.gif',
     'assets/cursor.png',
     'assets/fonts/satoshi.woff2',
-    'assets/fonts/be-vietnam-pro-400.woff2',
-    'assets/fonts/be-vietnam-pro-500.woff2',
-    'assets/fonts/be-vietnam-pro-600.woff2',
+    'assets/fonts/inter-vietnamese-400.woff2',
+    'assets/fonts/inter-vietnamese-500.woff2',
+    'assets/fonts/inter-vietnamese-600.woff2',
     'assets/music/love-is-a-beautiful-pain.mp3',
     'assets/music/co-chut-ngot-ngao.mp3',
     'assets/music/bien-dao-va-em.mp3',
@@ -123,6 +123,9 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/fonts/be-vietnam-pro-normal-400-f7ac1d.woff2',
     'assets/fonts/be-vietnam-pro-normal-500-707f65.woff2',
     'assets/fonts/be-vietnam-pro-normal-600-60f605.woff2',
+    'assets/fonts/be-vietnam-pro-400.woff2',
+    'assets/fonts/be-vietnam-pro-500.woff2',
+    'assets/fonts/be-vietnam-pro-600.woff2',
     'media/ambient-loop.wav',
     'tools/make-ambient.mjs',
   ]) {
@@ -327,9 +330,11 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /font-weight:\s*300 900/i);
 
   assert.match(css, /@font-face[\s\S]*?font-family:\s*"Satoshi VN"/i);
-  assert.match(css, /url\("fonts\/be-vietnam-pro-400\.woff2"\)/i);
+  assert.match(css, /url\("fonts\/inter-vietnamese-400\.woff2"\)/i);
+  assert.match(css, /url\("fonts\/inter-vietnamese-500\.woff2"\)/i);
+  assert.match(css, /url\("fonts\/inter-vietnamese-600\.woff2"\)/i);
   assert.match(css, /unicode-range:\s*U\+0102-0103/i);
-  assert.match(css, /font-family:\s*"Satoshi",\s*"Satoshi VN"/i);
+  assert.match(css, /font-family:\s*"Satoshi VN",\s*"Satoshi"/i);
   assert.match(css, /background(?:-color)?:\s*#0a0a0a/i);
 
   assert.match(css, /\.backdrop-video\s*\{[^}]*position:\s*fixed/i);
@@ -419,7 +424,7 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /@media\s*\(max-width:\s*640px\)/i);
   assert.match(css, /@media\s*\(max-width:\s*370px\)/i);
 
-  assert.doesNotMatch(css, /Be Vietnam Pro/i);
+  assert.doesNotMatch(css, /be-vietnam-pro-/i);
   assert.doesNotMatch(css, /aurora/i);
   assert.doesNotMatch(css, /avatar__/i);
   assert.doesNotMatch(css, /background-night/i);

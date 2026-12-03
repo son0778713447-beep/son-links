@@ -19,8 +19,8 @@ Khác reference:
 
 Người dùng xác nhận có quyền dùng asset gốc của reference (decoration, video nền, nhạc,
 dot, sparkle, font Satoshi, cursor). Avatar và bìa player do người dùng cung cấp.
-Be Vietnam Pro (family "Satoshi VN", fallback chữ tiếng Việt) lấy từ lịch sử project,
-không phải dependency mới.
+Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội bộ "Satoshi VN",
+`inter-vietnamese-400/500/600.woff2`); Satoshi vẫn vẽ chữ Latin; không phải dependency mới.
 
 ## 2. Nội dung
 
@@ -64,15 +64,17 @@ không phải dependency mới.
 - Khoảng cách avatar → tên: `7px`.
 - Tên: Satoshi `600`, `39.5px` ở desktop, co lại để vừa một dòng ở mobile; line-height `55px`;
   màu `#00c8ff`; glow `0 0 16.5px`; nền là `assets/sparkle.gif`.
-- Font: Satoshi là font chính. Vì Satoshi thiếu glyph tiếng Việt có dấu sẵn (`ễ`, `ờ`, `ơ`,
-  `ư`, …), thêm family **"Satoshi VN"** = Be Vietnam Pro 400/500/600 (`unicode-range` chỉ
-  chữ tiếng Việt, không đổi chữ Latin); `body` stack
-  `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`, không còn rơi sang Segoe UI
-  cho ký tự tiếng Việt.
-- Ngoại lệ cho tên: Satoshi dựng dấu tiếng Việt sai vị trí (tách `ê`+dấu, dấu `~` trên `ễ`
-  bị đẩy cao/lệch) nên `.name` dùng `"Satoshi VN", "Satoshi", "Segoe UI", system-ui,
-  sans-serif` (Be Vietnam Pro trước) + `letter-spacing: -0.01em`; phần còn lại trang vẫn
-  Satoshi + fallback tiếng Việt.
+- Font: Satoshi là font chính và vẫn vẽ chữ Latin. Fallback tiếng Việt là **subset Inter
+  (OFL)** dưới family alias nội bộ **"Satoshi VN"** = Inter 400/500/600
+  (`assets/fonts/inter-vietnamese-400.woff2`, `inter-vietnamese-500.woff2`,
+  `inter-vietnamese-600.woff2`; `unicode-range` chỉ chữ tiếng Việt, không đổi chữ Latin).
+  Vì Satoshi và Be Vietnam Pro đặt dấu tiếng Việt sai ở cỡ chữ nhỏ, dấu huyền/dấu ngã của
+  Inter căn giữa, dính với nguyên âm và hợp phong cách hình học. `body` stack
+  `"Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif`: fallback tiếng Việt đứng
+  trước để glyph tiếng Việt sẵn có của Satoshi không thắng, `unicode-range` giữ chữ Latin
+  trên Satoshi, không còn rơi sang Segoe UI cho ký tự tiếng Việt.
+- `.name` và `.intro-title` dùng `"Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif`
+  + `letter-spacing: -0.01em`; phần còn lại trang theo stack body.
 - Bio: `19px`, weight `570`, line-height `26px`, màu `#00c8ff`, max-width `432px` desktop;
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
@@ -120,7 +122,7 @@ không phải dependency mới.
 - Lớp `assets/dot.png` lặp lại full viewport, `z-index: -1`.
 - Cursor gốc `assets/cursor.png` chỉ bật trên thiết bị có pointer chính xác.
 - Asset nhỏ lưu cục bộ: avatar, decoration, cover MP4 + poster, dot, sparkle, cursor,
-  Satoshi + Be Vietnam Pro (fallback chữ tiếng Việt "Satoshi VN"), năm MP3 `assets/music/*.mp3`.
+  Satoshi + subset Inter tiếng Việt (fallback chữ tiếng Việt "Satoshi VN"), năm MP3 `assets/music/*.mp3`.
 - Video nền dùng URL remote của reference; audio: track 1 URL remote + năm MP3 local.
 - Bìa player local rất nhẹ (khoảng 108 KB) nên không cần đưa lên remote.
 
@@ -186,9 +188,9 @@ E:\son-links\
     sparkle.gif
     cursor.png
     fonts\satoshi.woff2
-    fonts\be-vietnam-pro-400.woff2
-    fonts\be-vietnam-pro-500.woff2
-    fonts\be-vietnam-pro-600.woff2
+    fonts\inter-vietnamese-400.woff2
+    fonts\inter-vietnamese-500.woff2
+    fonts\inter-vietnamese-600.woff2
     music\love-is-a-beautiful-pain.mp3
     music\co-chut-ngot-ngao.mp3
     music\bien-dao-va-em.mp3

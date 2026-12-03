@@ -47,9 +47,9 @@ E:\son-links\
     sparkle.gif               # sparkle sau tên
     cursor.png                # custom cursor
     fonts\satoshi.woff2       # Satoshi variable font
-    fonts\be-vietnam-pro-400.woff2 # Be Vietnam Pro 400 (fallback chữ tiếng Việt "Satoshi VN")
-    fonts\be-vietnam-pro-500.woff2 # Be Vietnam Pro 500 (fallback chữ tiếng Việt "Satoshi VN")
-    fonts\be-vietnam-pro-600.woff2 # Be Vietnam Pro 600 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\inter-vietnamese-400.woff2 # Inter Vietnamese 400 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\inter-vietnamese-500.woff2 # Inter Vietnamese 500 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\inter-vietnamese-600.woff2 # Inter Vietnamese 600 (fallback chữ tiếng Việt "Satoshi VN")
     music\                    # năm MP3 local của playlist
       love-is-a-beautiful-pain.mp3
       co-chut-ngot-ngao.mp3
@@ -79,16 +79,19 @@ nên tải rất nhẹ.
 
 ### Font
 
-- Font chính là **Satoshi** variable (`assets/fonts/satoshi.woff2`).
-- **Satoshi không có đủ glyph tiếng Việt có dấu sẵn** (ví dụ `ễ`, `ờ`, `ơ`, `ư`); trước đây
-  Chrome rơi sang Segoe UI cho riêng các ký tự Satoshi thiếu khiến dấu không khớp. Trang thêm
-  family **"Satoshi VN"** (Be Vietnam Pro 400/500/600, `assets/fonts/be-vietnam-pro-*.woff2`)
-  làm **fallback chỉ cho chữ tiếng Việt** qua `unicode-range`, không ảnh hưởng chữ Latin.
-- `body` dùng stack `"Satoshi", "Satoshi VN", "Segoe UI", system-ui, sans-serif`; Segoe UI
-  chỉ còn là dự phòng cuối khi cả hai font trên không khả dụng.
-- **Ngoại lệ cho tên:** Satoshi dựng dấu tiếng Việt sai vị trí cho tên, nên `.name` dùng
-  `font-family: "Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif;` (Be Vietnam Pro
-  trước) + `letter-spacing: -0.01em;`; phần còn lại trang vẫn Satoshi + fallback tiếng Việt.
+- Font chính là **Satoshi** variable (`assets/fonts/satoshi.woff2`); Satoshi vẫn vẽ chữ Latin.
+- **Fallback tiếng Việt là subset Inter (OFL)** `inter-vietnamese-400.woff2` /
+  `inter-vietnamese-500.woff2` / `inter-vietnamese-600.woff2` (`assets/fonts/`) dưới **family
+  alias nội bộ `"Satoshi VN"`**, làm **fallback chỉ cho chữ tiếng Việt** qua `unicode-range`,
+  không ảnh hưởng chữ Latin.
+- Vì sao: Satoshi và Be Vietnam Pro đặt dấu tiếng Việt sai ở cỡ chữ nhỏ; dấu huyền/dấu ngã
+  của Inter căn giữa, dính với nguyên âm và hợp phong cách hình học.
+- `body` dùng stack `"Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif`: fallback
+  tiếng Việt đứng **trước** để glyph tiếng Việt sẵn có của Satoshi không bao giờ thắng;
+  `unicode-range` giữ chữ Latin trên Satoshi. Segoe UI chỉ còn là dự phòng cuối khi cả hai
+  font trên không khả dụng.
+- `.name` và `.intro-title` dùng `font-family: "Satoshi VN", "Satoshi", "Segoe UI", system-ui,
+  sans-serif;` + `letter-spacing: -0.01em;`; phần còn lại trang theo stack body.
 
 ## Thay avatar
 
