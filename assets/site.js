@@ -6,6 +6,8 @@ const PLAY_LABEL = 'Phát nhạc';
 const PAUSE_LABEL = 'Tạm dừng nhạc';
 const SEEK_MAX = 1000;
 const SKIP_SECONDS = 10;
+const VOLUME_KEY = 'son-links-volume';
+const DEFAULT_VOLUME = 0.8;
 const guardedControls = new WeakSet();
 
 function setText(root, selector, value) {
@@ -119,6 +121,26 @@ export function initProfile() {
   if (year) year.textContent = String(new Date().getFullYear());
 }
 
+function readStoredVolume() {
+  try {
+    const stored = localStorage.getItem(VOLUME_KEY);
+    if (stored === null || stored.trim() === '') return DEFAULT_VOLUME;
+    const value = Number(stored);
+    if (!Number.isFinite(value) || value < 0 || value > 1) return DEFAULT_VOLUME;
+    return value;
+  } catch {
+    return DEFAULT_VOLUME;
+  }
+}
+
+function storeVolume(value) {
+  try {
+    localStorage.setItem(VOLUME_KEY, String(value));
+  } catch {
+    // Storage can be unavailable; volume still applies for this session.
+  }
+}
+
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
   const wholeSeconds = Math.floor(seconds);
@@ -138,13 +160,24 @@ export function initAudio() {
   const playButton = player.querySelector('[data-play]');
   const rewindButton = player.querySelector('[data-rewind]');
   const forwardButton = player.querySelector('[data-forward]');
-  const soundButton = document.querySelector('[data-audio-toggle]');
   const playIcon = playButton?.querySelector('[data-icon-play]');
   const pauseIcon = playButton?.querySelector('[data-icon-pause]');
-  const toggleButtons = [soundButton, playButton].filter(Boolean);
+  const volumeControl = document.querySelector('[data-volume-control]');
+  const volumeToggle = document.querySelector('[data-volume-toggle]');
+  const volumePanel = document.querySelector('[data-volume-panel]');
+  const volumeRange = document.querySelector('[data-volume]');
+  const volumeValueLabel = document.querySelector('[data-volume-value]');
+  const mutedVolumeIcon = document.querySelector('[data-icon-volume-muted]');
+  const lowVolumeIcon = document.querySelector('[data-icon-volume-low]');
+  const highVolumeIcon = document.querySelector('[data-icon-volume-high]');
+  const audioHint = document.querySelector('[data-audio-hint]');
 
   audio.src = profile.audio.src;
   audio.loop = profile.audio.loop === true;
+
+  // Restore volume before any playback attempt; 0 means muted.
+  audio.volume = readStoredVolume();
+  audio.muted = audio.volume === 0;
 
   function knownDuration() {
     return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
@@ -167,18 +200,113 @@ export function initAudio() {
     }
   }
 
+  function syncVolume() {
+    const volume = audio.muted ? 0 : audio.volume;
+    const percent = Math.round(Math.min(1, Math.max(0, volume)) * 100);
+    const muted = percent === 0;
+    const low = !muted && percent < 50;
+
+    if (volumeRange) {
+      volumeRange.value = String(percent);
+      volumeRange.style.setProperty('--volume-progress', `${percent}%`);
+      volumeRange.setAttribute('aria-valuetext', `${percent}%`);
+    }
+
+    if (volumeValueLabel) volumeValueLabel.textContent = `${percent}%`;
+    if (volumeToggle) volumeToggle.setAttribute('title', `Âm lượng: ${percent}%`);
+    if (mutedVolumeIcon) mutedVolumeIcon.toggleAttribute('hidden', !muted);
+    if (lowVolumeIcon) lowVolumeIcon.toggleAttribute('hidden', !low);
+    if (highVolumeIcon) highVolumeIcon.toggleAttribute('hidden', muted || low);
+  }
+
+  function setVolumePanelOpen(open) {
+    if (!volumePanel || !volumeToggle) return;
+    volumePanel.hidden = !open;
+    volumeToggle.setAttribute('aria-expanded', String(open));
+  }
+
   function syncPlayState() {
     const playing = !audio.paused;
     const label = playing ? PAUSE_LABEL : PLAY_LABEL;
 
-    for (const button of toggleButtons) {
-      button.setAttribute('aria-label', label);
-      button.setAttribute('aria-pressed', String(playing));
-      button.setAttribute('title', label);
+    if (playButton) {
+      playButton.setAttribute('aria-label', label);
+      playButton.setAttribute('aria-pressed', String(playing));
+      playButton.setAttribute('title', label);
     }
 
     if (playIcon) playIcon.toggleAttribute('hidden', playing);
     if (pauseIcon) pauseIcon.toggleAttribute('hidden', !playing);
+    if (playing) {
+      disarmAutoplayUnlock();
+      hideAudioHint();
+    }
+  }
+
+  // ---- Autoplay with one-time gesture fallback ----
+  let autoplayArmed = false;
+
+  function armAutoplayUnlock() {
+    if (autoplayArmed) return;
+    autoplayArmed = true;
+    document.addEventListener('pointerdown', unlockAutoplay, { capture: true });
+    document.addEventListener('keydown', unlockAutoplay, { capture: true });
+  }
+
+  function disarmAutoplayUnlock() {
+    if (!autoplayArmed) return;
+    autoplayArmed = false;
+    document.removeEventListener('pointerdown', unlockAutoplay, { capture: true });
+    document.removeEventListener('keydown', unlockAutoplay, { capture: true });
+  }
+
+  function unlockAutoplay(event) {
+    const target = event.target;
+    if (target instanceof Element && target.closest('[data-play]')) {
+      // The player button toggles play/pause itself; don't fight it.
+      disarmAutoplayUnlock();
+      return;
+    }
+
+    let playback;
+    try {
+      playback = audio.play();
+    } catch {
+      return; // Keep the listeners armed for the next gesture.
+    }
+
+    if (playback && typeof playback.then === 'function') {
+      playback.then(() => disarmAutoplayUnlock()).catch(() => {});
+    } else {
+      disarmAutoplayUnlock();
+    }
+  }
+
+  // ---- Small, non-blocking hint when autoplay is blocked ----
+  function showAudioHint() {
+    if (audioHint) audioHint.hidden = false;
+  }
+
+  function hideAudioHint() {
+    if (audioHint) audioHint.hidden = true;
+  }
+
+  function attemptAutoplay() {
+    let playback;
+    try {
+      playback = audio.play();
+    } catch {
+      armAutoplayUnlock();
+      showAudioHint();
+      return;
+    }
+
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(() => {
+        armAutoplayUnlock();
+        showAudioHint();
+      });
+    }
   }
 
   async function togglePlayback() {
@@ -201,9 +329,50 @@ export function initAudio() {
     syncTime();
   }
 
-  for (const button of toggleButtons) {
-    button.addEventListener('click', togglePlayback);
+  if (playButton) {
+    playButton.addEventListener('click', togglePlayback);
   }
+
+  if (volumeRange) {
+    volumeRange.addEventListener('input', () => {
+      const value = Math.min(100, Math.max(0, Number(volumeRange.value)));
+      audio.volume = value / 100;
+      audio.muted = value === 0;
+      storeVolume(audio.volume);
+      syncVolume();
+    });
+  }
+
+  if (volumeToggle && volumePanel) {
+    volumeToggle.addEventListener('click', () => {
+      const willOpen = volumePanel.hidden;
+      setVolumePanelOpen(willOpen);
+      if (willOpen && volumeRange) volumeRange.focus();
+    });
+  }
+
+  if (volumeControl) {
+    volumeControl.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !volumePanel || volumePanel.hidden) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setVolumePanelOpen(false);
+      if (volumeToggle) volumeToggle.focus();
+    });
+
+    volumeControl.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && volumeControl.contains(next)) return;
+      setVolumePanelOpen(false);
+    });
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!volumePanel || volumePanel.hidden) return;
+    const target = event.target;
+    if (target instanceof Node && volumeControl && volumeControl.contains(target)) return;
+    setVolumePanelOpen(false);
+  });
 
   if (seek) {
     seek.addEventListener('input', () => {
@@ -228,9 +397,14 @@ export function initAudio() {
   audio.addEventListener('play', syncPlayState);
   audio.addEventListener('pause', syncPlayState);
   audio.addEventListener('ended', syncPlayState);
+  audio.addEventListener('volumechange', syncVolume);
 
+  setVolumePanelOpen(false);
   syncTime();
+  syncVolume();
   syncPlayState();
+
+  attemptAutoplay();
 }
 
 export function initMotionPreference() {

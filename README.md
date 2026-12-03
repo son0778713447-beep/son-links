@@ -24,10 +24,10 @@ Chạy kiểm tra nội dung tự động:
 npm test
 ```
 
-Các kiểm tra runtime (audio không autoplay, pending link không điều hướng, reduced
-motion, tràn ngang, bìa player) được chạy thủ công bằng Playwright trong quá trình phát
-triển. Project giữ không dependency và không build step, nên các kiểm tra đó không nằm
-trong `npm test`.
+Các kiểm tra runtime (audio autoplay + fallback khi trình duyệt chặn, âm lượng +
+`localStorage`, pending link không điều hướng, reduced motion, tràn ngang, bìa player)
+được chạy thủ công bằng Playwright trong quá trình phát triển. Project giữ không
+dependency và không build step, nên các kiểm tra đó không nằm trong `npm test`.
 
 ## Cấu trúc chính
 
@@ -124,8 +124,37 @@ audio: {
 ```
 
 Có thể dùng file local trong `assets/` hoặc `media/`; giữ đường dẫn tương đối nếu chạy
-local. Nhạc không bao giờ tự phát; người dùng phải bấm nút play hoặc nút loa ở góc trên
-trái.
+local. Nhạc **tự phát khi mở trang**; trang cố gắng `audio.play()`. Nếu trình duyệt chặn
+autoplay có tiếng theo chính sách của nó (ví dụ chưa có tương tác người dùng), trang gắn
+listener một lần cho `pointerdown`/`keydown` và thử phát lại đúng một lần ở tương tác đầu
+tiên (trừ nút play của player, để nút đó tự phát/dừng không bị tranh chấp); sau khi phát
+được hoặc sau khi người dùng đã dừng, listener được gỡ và **không tự phát lại**. Không có
+cách nào trang vượt qua chính sách autoplay của trình duyệt; đây là mức tốt nhất một trang
+tĩnh được phép làm. Đây không phải autoplay giả.
+
+Khi trình duyệt chặn autoplay, trang hiện một **gợi ý nhẹ** không chặn thao tác:
+`<p class="audio-hint" data-audio-hint hidden role="status" aria-live="polite">♪ chạm nhẹ
+để nghe nhạc</p>`, đặt giữa trên cùng (`z-index: 9`, `pointer-events: none`, không khuất
+nút loa, không tràn ngang, thu nhỏ ở `≤370px`); chỉ xuất hiện khi lần `audio.play()` đầu
+bị từ chối, **không** xuất hiện khi autoplay được cho phép, tự ẩn ngay khi phát được và
+**không** hiện lại sau khi người dùng đã dừng; không hijack focus; hiệu ứng `float` nhẹ +
+`♪` `bob`, tắt khi `prefers-reduced-motion`.
+
+### Âm lượng
+
+- Nút loa góc trên trái (`.sound`, `data-volume-toggle`) **không** phát/dừng nhạc nữa;
+  nó mở/đóng panel âm lượng `.volume-panel` (`data-volume-panel`) nằm **ngay bên phải
+  nút** trên cùng một hàng, căn giữa dọc; nút play/pause trong player vẫn là nút
+  phát/dừng duy nhất.
+- Panel có `input[type=range]` `0–100` (`data-volume`, mặc định `80`) và nhãn phần trăm
+  (`data-volume-value`); mức `0` tắt tiếng (`audio.muted`), mức `>0` bỏ tắt tiếng; icon
+  `data-icon-volume-muted|low|high`: muted ở 0%, low khi `<50%`, high khi `≥50%`.
+- Mức âm lượng được lưu vào `localStorage` key `son-links-volume` (giá trị `0..1`, mặc
+  định `0.8`); mở lại trang giữ nguyên. Giá trị lưu không hợp lệ bị bỏ qua về mặc định;
+  lỗi truy cập storage được nuốt.
+- Bàn phím: mở/đóng bằng `Enter`/`Space`, `Escape` đóng và trả focus về nút, click ra
+  ngoài đóng, focus rời `.volume` đóng, range thao tác bằng mũi tên/`Home`/`End`; mở
+  panel focus vào range.
 
 ## Thêm link Facebook / Telegram / Zalo / Steam
 

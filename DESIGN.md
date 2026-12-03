@@ -29,7 +29,8 @@ không phải dependency mới.
 - Social: Facebook, Telegram, Zalo, Steam (URL đang chờ), GitHub, Email.
 - Avatar: `assets/avatar.webp` (ảnh cá nhân, crop vuông 512×512 từ ảnh người dùng gửi).
 - Decoration: `assets/avatar-decoration.png` (asset gốc của reference).
-- Nhạc: track gốc của reference, phát qua URL remote; không autoplay.
+- Nhạc: track gốc của reference, phát qua URL remote; **tự phát khi mở trang** với
+  fallback một lần `pointerdown`/`keydown` khi trình duyệt chặn autoplay.
 - Bìa player: `assets/cover.mp4` (video Silver Wolf do người dùng cung cấp, 256×256,
   11,4 giây, không tiếng, lặp lại) + `assets/cover-poster.webp` làm poster.
 
@@ -80,12 +81,23 @@ không phải dependency mới.
   (rewind 26px, play 34px, forward 26px), không nền, không border.
 - Ở ≤370px: timeline dùng `gap: 5px`, thời gian `15px`, controls `margin-left: 0` để
   không bị cắt.
-- Nút play/pause và nút loa góc trên trái đồng bộ trạng thái.
+- Nút play/pause trong player đồng bộ trạng thái; nút loa góc trên trái điều chỉnh âm lượng.
 
-### Nút loa
+### Nút loa / Âm lượng
 
 - Fixed `top: 15px; left: 15px`; `60×60`; padding `12px`; radius `15px`.
 - Cùng gradient với card; border `2px solid rgba(25,0,255,.09)`; icon cyan.
+- `.sound` (`data-volume-toggle`) mở/đóng `.volume-panel`, `aria-expanded`, `aria-controls="volume-panel"`.
+- `.volume-panel` **nằm ngay bên phải nút** trên cùng một hàng, căn giữa dọc (không đặt dưới nút):
+  `position: fixed; top: 15px; left: 85px; width: 190px; height: 60px; padding: 0 14px`;
+  `display: flex; align-items: center; gap: 10px`; cùng gradient/border/radius; vừa `320px`
+  (cạnh phải 275px); ẩn bằng `hidden`.
+- Range `0–100` (`data-volume`, mặc định `80`, step `1`, 2px track `--volume-progress`, thumb `10px`);
+  nhãn `data-volume-value` `13px` `600` tabular; `aria-valuetext` `N%`; `title` `Âm lượng: N%`.
+- Mức `0` tắt tiếng; `>0` bỏ tắt tiếng; icon muted (`0%`) / low (`<50%`) / high (`≥50%`).
+- Lưu `localStorage` `son-links-volume` (`0..1`, mặc định `0.8`, fallback `0.8`, nuốt lỗi storage).
+- Bàn phím `Enter`/`Space`, `Escape` đóng + trả focus, click ra ngoài đóng, `focusout` đóng,
+  mở panel focus range; nút play/pause trong player vẫn riêng.
 
 ## 4. Nền và asset
 
@@ -112,7 +124,19 @@ không phải dependency mới.
 ## 6. Tương tác
 
 - Không có màn hình chờ.
-- Nút loa và player: play/pause thật, seek, rewind/forward 10 giây; nhạc không tự phát.
+- Nhạc **tự phát khi mở trang** (`autoplay`); nếu trình duyệt chặn autoplay theo chính sách
+  của nó, trang gắn listener một lần `pointerdown`/`keydown` thử phát lại đúng một lần ở
+  tương tác đầu tiên (trừ nút play của player), gỡ listener sau khi phát được, không tự phát
+  lại sau khi người dùng đã dừng; không vượt qua chính sách autoplay của trình duyệt.
+- Khi bị chặn, hiện **gợi ý nhẹ không chặn** `.audio-hint` (`data-audio-hint`, `role="status"`,
+  `aria-live="polite"`, mặc định `hidden`): pill kính `top: 21px; left: 50%; transform:
+  translateX(-50%); z-index: 9;` `padding 8px 14px`, `font-size: 12.5px` (`11px`, `7px 11px`,
+  `gap 5px` ở `≤370px`), accent, `border-radius: 999px`, `pointer-events: none`, `♪`
+  `aria-hidden`, chữ `chạm nhẹ để nghe nhạc`; `animation` `audio-hint-float` + `audio-hint-bob`
+  nhẹ; **không** chặn click, không tràn ngang, không khuất nút loa ở 320px; `.audio-hint[hidden]
+  { display: none; }`; chỉ hiện khi lần `play()` đầu bị từ chối, tự ẩn khi `syncPlayState()`
+  phát (`!audio.paused`), không hiện lại sau khi dừng; reduced-motion tắt float/bob.
+- Nút loa góc trên trái điều chỉnh âm lượng; player: play/pause thật, seek, rewind/forward 10 giây.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.
 - Social chưa có URL: không điều hướng, báo “đang cập nhật” qua `title`/`aria-description`.
@@ -157,7 +181,7 @@ E:\son-links\
 - Avatar cá nhân hiển thị tròn, decoration đúng vị trí.
 - Video nền chạy, bìa player lặp lại, decoration và tên có motion.
 - Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
-- Audio không autoplay; play/pause/seek/rewind/forward hoạt động.
+- Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek/rewind/forward hoạt động; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
 - Pending social không điều hướng; GitHub/Email/portfolio đúng URL.
 - Console không lỗi; request local không 404.
 - So screenshot với reference tại 390×844 và 1440×900.

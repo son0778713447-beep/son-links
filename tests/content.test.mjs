@@ -95,7 +95,22 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(html, /https:\/\/r2\.guns\.lol\/10fc444a-76ee-44b7-8a87-8e20af33635c\.mov/);
   assert.match(html, /class="backdrop-dots"/i);
 
-  assert.match(html, /<button[^>]*class="sound"[^>]*data-audio-toggle/i);
+  const volumeButton = html.match(/<button\b[^>]*class="sound"[^>]*data-volume-toggle[^>]*>/i)?.[0] ?? '';
+  assert.ok(volumeButton, 'missing top-left volume toggle');
+  assert.match(volumeButton, /aria-expanded="false"/i);
+  assert.match(volumeButton, /aria-controls="volume-panel"/i);
+  assert.match(html, /\bdata-volume-panel\b/i);
+  assert.match(html, /data-volume[\s>=]/i);
+  assert.match(html, /\bdata-volume-value\b/i);
+
+  // autoplay-blocked hint (non-blocking status, hidden by default)
+  assert.match(html, /\bdata-audio-hint\b/i);
+  assert.match(html, /\brole="status"/i);
+  assert.match(html, /\baria-live="polite"/i);
+  assert.match(html, /chạm nhẹ để nghe nhạc/i);
+  assert.match(html, /♪/);
+  assert.match(html, /data-audio-hint[^>]*\bhidden\b|\bhidden\b[^>]*data-audio-hint/i);
+
   assert.match(html, /<main[^>]*\bid="main"[^>]*\bdata-profile\b/i);
   assert.match(html, /<div class="shell"/i);
   assert.match(html, /class="card"/i);
@@ -132,7 +147,7 @@ test('index.html clones the reference shell without the entry gate', async () =>
   assert.match(html, /<audio[^>]+preload="metadata"/);
   assert.match(html, /<audio[^>]+\bloop\b/);
   assert.match(html, /<audio[^>]+data-audio/);
-  assert.doesNotMatch(html, /<audio[^>]+autoplay/);
+  assert.match(html, /<audio[^>]+\bautoplay\b/);
   assert.doesNotMatch(html, /<audio[^>]+\bsrc=/);
 
   const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
@@ -253,6 +268,14 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.sound\s*\{[^}]*border-radius:\s*15px/i);
   assert.match(css, /\.sound\s*\{[^}]*2px solid rgba\(25,\s*0,\s*255,\s*\.09\)/i);
 
+  assert.match(css, /\.volume-panel\s*\{/i);
+  assert.match(css, /\.volume-range\s*\{/i);
+  assert.match(css, /\.sound\[aria-expanded="true"\]/i);
+  assert.doesNotMatch(css, /\.sound\[aria-pressed="true"\]/i);
+
+  assert.match(css, /\.audio-hint\s*\{/i);
+  assert.match(css, /\.audio-hint\[hidden\]\s*\{\s*display:\s*none/i);
+
   assert.match(css, /@media\s*\(pointer:\s*fine\)/i);
   assert.match(css, /cursor:\s*url\("cursor\.png"\)/i);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
@@ -293,6 +316,14 @@ test('site.js hydrates content, pauses video for reduced motion and controls aud
   assert.match(js, /profile\.audio\.src/);
   assert.match(js, /profile\.audio\.loop/);
   assert.match(js, /audio\.play\(\)/);
+  assert.match(js, /audio\.volume/);
+  assert.match(js, /volumechange/);
+  assert.match(js, /localStorage/);
+  assert.match(js, /aria-expanded/);
+  assert.match(js, /pointerdown/);
+  assert.match(js, /son-links-volume/);
+  assert.match(js, /audioHint/);
+  assert.match(js, /audioHint\.hidden\s*=\s*true/);
   assert.match(js, /initAudio\(\)/);
   assert.match(js, /seek\.disabled\s*=\s*duration\s*<=\s*0/);
 });
