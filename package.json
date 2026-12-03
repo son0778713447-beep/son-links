@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test",
-    "audio": "node tools/make-ambient.mjs"
+    "test": "node --test"
   }
 }

@@ -87,7 +87,15 @@ export function initProfile() {
   const avatar = root.querySelector('[data-profile-avatar]');
   if (avatar) {
     avatar.src = profile.avatar;
-    avatar.alt = `Ảnh đại diện tạm của ${profile.name}`;
+    avatar.alt = `Ảnh đại diện của ${profile.name}`;
+  }
+
+  const cover = root.querySelector('[data-player-cover]');
+  if (cover && profile.cover) {
+    if (profile.cover.poster) cover.poster = profile.cover.poster;
+    if (profile.cover.src && cover.getAttribute('src') !== profile.cover.src) {
+      cover.src = profile.cover.src;
+    }
   }
 
   const portfolio = root.querySelector('[data-profile-portfolio]');
@@ -218,9 +226,50 @@ export function initAudio() {
   syncPlayState();
 }
 
+export function initMotionPreference() {
+  const videos = [
+    document.querySelector('.backdrop-video'),
+    document.querySelector('[data-player-cover]'),
+  ].filter(Boolean);
+  if (!videos.length) return;
+
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const video of videos) {
+    const source = video.getAttribute('src');
+
+    function playVideo() {
+      if (media.matches) return;
+      const playback = video.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    }
+
+    function syncVideo() {
+      if (media.matches) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        return;
+      }
+
+      if (source && !video.getAttribute('src')) {
+        video.setAttribute('src', source);
+        video.load();
+      }
+
+      playVideo();
+    }
+
+    video.addEventListener('canplay', playVideo);
+    media.addEventListener('change', syncVideo);
+    syncVideo();
+  }
+}
+
 function boot() {
   initProfile();
   initAudio();
+  initMotionPreference();
 }
 
 if (document.readyState === 'loading') {

@@ -1,49 +1,150 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
 import { profile } from '../assets/profile.js';
 
-test('profile exposes the approved identity and links', () => {
+const ROOT = new URL('../', import.meta.url);
+
+function localFile(path) {
+  return new URL(path, ROOT);
+}
+
+function assertLocalAsset(path) {
+  const file = localFile(path);
+  assert.ok(existsSync(file), `missing local asset: ${path}`);
+  assert.ok(statSync(file).size > 0, `empty local asset: ${path}`);
+}
+
+function socialControl(html, id) {
+  return html.match(new RegExp(`<a\\b[^>]*data-social="${id}"[^>]*>[\\s\\S]*?</a>`, 'i'))?.[0] ?? '';
+}
+
+test('profile uses Sơn identity, the personal avatar and the animated cover', () => {
   assert.equal(profile.name, 'Nguyễn Trường Sơn');
-  assert.match(profile.role, /Backend Developer Intern/);
   assert.match(profile.bio, /ĐH Nha Trang/);
   assert.match(profile.bio, /Sweetsoft/);
+  assert.equal(profile.avatar, 'assets/avatar.webp');
+  assert.equal(profile.cover.src, 'assets/cover.mp4');
+  assert.equal(profile.cover.poster, 'assets/cover-poster.webp');
+  assert.equal(
+    profile.audio.src,
+    'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
+  );
+  assert.equal(profile.audio.loop, true);
+  assert.match(profile.audio.title, /董唧唧/);
+
   assert.deepEqual(profile.socials.map((s) => s.id), [
     'facebook', 'telegram', 'zalo', 'steam', 'github', 'email',
   ]);
   const byId = Object.fromEntries(profile.socials.map((s) => [s.id, s]));
   assert.match(byId.github.url, /^https:\/\/github\.com\//);
   assert.match(byId.email.url, /^mailto:/);
-  for (const social of profile.socials) assert.equal(typeof social.url, 'string');
+  for (const id of ['facebook', 'telegram', 'zalo', 'steam']) {
+    assert.equal(byId[id].url, '');
+  }
 });
 
-test('index.html is a Vietnamese document with approved metadata', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+test('local personal assets exist and old placeholders are gone', () => {
+  for (const asset of [
+    'assets/avatar.webp',
+    'assets/avatar-decoration.png',
+    'assets/cover.mp4',
+    'assets/cover-poster.webp',
+    'assets/dot.png',
+    'assets/sparkle.gif',
+    'assets/cursor.png',
+    'assets/fonts/satoshi.woff2',
+  ]) {
+    assertLocalAsset(asset);
+  }
+
+  for (const old of [
+    'assets/avatar-placeholder.svg',
+    'assets/favicon.svg',
+    'assets/cover.webp',
+    'assets/fonts/be-vietnam-pro-normal-400-f7ac1d.woff2',
+    'assets/fonts/be-vietnam-pro-normal-500-707f65.woff2',
+    'assets/fonts/be-vietnam-pro-normal-600-60f605.woff2',
+    'media/ambient-loop.wav',
+    'tools/make-ambient.mjs',
+  ]) {
+    assert.equal(existsSync(localFile(old)), false, `old placeholder still exists: ${old}`);
+  }
+});
+
+test('index.html clones the reference shell without the entry gate', async () => {
+  const html = await readFile(localFile('index.html'), 'utf8');
 
   assert.match(html, /<html[^>]*\blang="vi"/i);
   assert.match(html, /<title>[^<]*Nguyễn Trường Sơn[^<]*<\/title>/i);
   assert.match(html, /<meta[^>]*\bname="description"[^>]*>/i);
-  assert.match(html, /<meta[^>]*\bname="theme-color"[^>]*\bcontent="#040713"[^>]*>/i);
-  assert.match(html, /<main[^>]*\bid="main"[^>]*>/i);
-  assert.match(html, /<h1[^>]*>[^<]*Nguyễn Trường Sơn[^<]*<\/h1>/i);
+  assert.match(html, /<meta[^>]*\bname="theme-color"[^>]*\bcontent="#0a0a0a"[^>]*>/i);
   assert.doesNotMatch(html, /click to enter/i);
+
+  assert.match(html, /<video[^>]*class="backdrop-video"[^>]*>/i);
+  assert.match(html, /<video[^>]*\bautoplay\b/i);
+  assert.match(html, /<video[^>]*\bmuted\b/i);
+  assert.match(html, /<video[^>]*\bloop\b/i);
+  assert.match(html, /<video[^>]*\bplaysinline\b/i);
+  assert.match(html, /<video[^>]*\baria-hidden="true"/i);
+  assert.match(html, /https:\/\/r2\.guns\.lol\/10fc444a-76ee-44b7-8a87-8e20af33635c\.mov/);
+  assert.match(html, /class="backdrop-dots"/i);
+
+  assert.match(html, /<button[^>]*class="sound"[^>]*data-audio-toggle/i);
+  assert.match(html, /<main[^>]*\bid="main"[^>]*\bdata-profile\b/i);
+  assert.match(html, /<div class="shell"/i);
+  assert.match(html, /class="card"/i);
+  assert.match(html, /class="avatar"/i);
+  assert.match(html, /class="avatar-photo"[^>]*src="assets\/avatar\.webp"/i);
+  assert.match(html, /class="avatar-decoration"[^>]*src="assets\/avatar-decoration\.png"/i);
+  assert.match(html, /class="identity"/i);
+  assert.match(html, /class="name"[^>]*data-profile-name/i);
+  assert.match(html, /class="bio"[^>]*data-profile-bio/i);
+  assert.doesNotMatch(html, /class="role"/i);
+  assert.match(html, /class="socials"[^>]*aria-label="[^"]+"/i);
+  assert.match(html, /class="meta"/i);
+  assert.match(html, /data-profile-location/i);
+  assert.match(html, /data-profile-portfolio/i);
+
+  assert.match(html, /class="player"[^>]*data-player/i);
+  const cover = html.match(/<video[^>]*class="player-art"[^>]*>/i)?.[0] ?? '';
+  assert.ok(cover, 'missing animated player cover');
+  assert.match(cover, /data-player-cover/i);
+  assert.match(cover, /poster="assets\/cover-poster\.webp"/i);
+  assert.match(cover, /src="assets\/cover\.mp4"/i);
+  assert.match(cover, /\bautoplay\b/i);
+  assert.match(cover, /\bmuted\b/i);
+  assert.match(cover, /\bloop\b/i);
+  assert.match(cover, /\bplaysinline\b/i);
+  assert.match(cover, /aria-hidden="true"/i);
+  assert.match(html, /class="player-title"[^>]*data-audio-title/i);
+  assert.match(html, /class="player-timeline"/i);
+  assert.match(html, /class="player-controls"/i);
+  assert.match(html, /data-rewind/);
+  assert.match(html, /data-play/);
+  assert.match(html, /data-forward/);
+  assert.match(html, /<audio[^>]+preload="metadata"/);
+  assert.match(html, /<audio[^>]+\bloop\b/);
+  assert.match(html, /<audio[^>]+data-audio/);
+  assert.doesNotMatch(html, /<audio[^>]+autoplay/);
+  assert.doesNotMatch(html, /<audio[^>]+\bsrc=/);
+
+  const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
+  assert.match(seek, /type="range"/);
+  assert.match(seek, /min="0"/);
+  assert.match(seek, /max="1000"/);
+  assert.match(seek, /value="0"/);
+  assert.match(seek, /aria-label="Tua nhạc"/);
+  assert.match(seek, /\bdisabled\b/i);
 });
 
-function socialControl(html, id) {
-  return html.match(new RegExp(`<a\\b[^>]*data-social="${id}"[^>]*>[\\s\\S]*?</a>`, 'i'))?.[0] ?? '';
-}
+test('six social controls keep the reference row and pending states', async () => {
+  const html = await readFile(localFile('index.html'), 'utf8');
 
-test('index.html exposes the profile card, social controls and pending states', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-
-  assert.match(html, /<main[^>]*\bdata-profile\b/i);
-  assert.match(html, /<main[^>]*\btabindex="-1"/i);
-  assert.match(html, /class="card"/i);
-  assert.match(html, /class="socials"/i);
-  assert.doesNotMatch(html, /\shref="#"/i);
   assert.equal((html.match(/\bdata-social="/g) ?? []).length, profile.socials.length);
+  assert.doesNotMatch(html, /\shref="#"/i);
 
   for (const social of profile.socials) {
     const control = socialControl(html, social.id);
@@ -63,127 +164,141 @@ test('index.html exposes the profile card, social controls and pending states', 
   assert.match(socialControl(html, 'email'), /href="mailto:son\.nt\.65cntt@ntu\.edu\.vn"/i);
 });
 
-test('styles.css uses local Be Vietnam Pro fonts and no remote font hosts', async () => {
-  const css = await readFile(new URL('../assets/styles.css', import.meta.url), 'utf8');
+test('styles.css reproduces the reference measurements and motion', async () => {
+  const css = await readFile(localFile('assets/styles.css'), 'utf8');
 
-  for (const weight of [400, 500, 600]) {
-    assert.match(css, new RegExp(`@font-face[\\s\\S]*?font-weight:\\s*${weight}`, 'i'));
-  }
-  assert.match(css, /url\("fonts\/be-vietnam-pro-normal-400-f7ac1d\.woff2"\)/i);
-  assert.match(css, /url\("fonts\/be-vietnam-pro-normal-500-707f65\.woff2"\)/i);
-  assert.match(css, /url\("fonts\/be-vietnam-pro-normal-600-60f605\.woff2"\)/i);
-  assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+  assert.match(css, /@font-face[\s\S]*?font-family:\s*"Satoshi"/i);
+  assert.match(css, /url\("fonts\/satoshi\.woff2"\)/i);
+  assert.match(css, /font-weight:\s*300 900/i);
+  assert.match(css, /background(?:-color)?:\s*#0a0a0a/i);
+
+  assert.match(css, /\.backdrop-video\s*\{[^}]*position:\s*fixed/i);
+  assert.match(css, /\.backdrop-video\s*\{[^}]*object-fit:\s*cover/i);
+  assert.match(css, /\.backdrop-video\s*\{[^}]*scale\(1\.12\)/i);
+  assert.match(css, /\.backdrop-video\s*\{[^}]*z-index:\s*-1/i);
+  assert.match(css, /\.backdrop-dots\s*\{[^}]*url\("dot\.png"\)/i);
+  assert.match(css, /\.backdrop-dots\s*\{[^}]*position:\s*fixed/i);
+
+  assert.match(css, /\.shell\s*\{[^}]*max-width:\s*640px/i);
+  assert.match(css, /\.shell\s*\{[^}]*gap:\s*15px/i);
+  assert.match(css, /main\s*\{[^}]*min-height:\s*100svh/i);
+  assert.match(css, /main\s*\{[^}]*padding:\s*50px 15px/i);
+
+  assert.match(css, /\.card\s*\{[^}]*padding:\s*35px 15px/i);
+  assert.match(css, /\.card\s*\{[^}]*min-height:\s*406px/i);
+  assert.match(css, /\.card\s*\{[^}]*border-radius:\s*20px/i);
+  assert.match(css, /\.card\s*\{[^}]*linear-gradient\(25deg,\s*rgba\(255,\s*255,\s*255,\s*\.1\),\s*rgba\(0,\s*208,\s*255,\s*\.1\)\)/i);
+  assert.doesNotMatch(css, /\.card\s*\{[^}]*\bborder:/i);
+  assert.doesNotMatch(css, /\.card\s*\{[^}]*box-shadow/i);
+  assert.doesNotMatch(css, /\.card\s*\{[^}]*backdrop-filter/i);
+
+  assert.match(css, /\.avatar\s*\{[^}]*width:\s*118px/i);
+  assert.match(css, /\.avatar\s*\{[^}]*height:\s*118px/i);
+  assert.match(css, /\.avatar-decoration\s*\{[^}]*width:\s*137px/i);
+  assert.match(css, /\.avatar-decoration\s*\{[^}]*height:\s*137px/i);
+  assert.match(css, /\.avatar-decoration\s*\{[^}]*top:\s*-9\.5px/i);
+  assert.match(css, /\.identity\s*\{[^}]*margin-top:\s*7px/i);
+
+  assert.match(css, /\.name\s*\{[^}]*font-size:\s*clamp\(27px,\s*8\.4vw,\s*39\.5px\)/i);
+  assert.match(css, /\.name\s*\{[^}]*line-height:\s*55px/i);
+  assert.match(css, /\.name\s*\{[^}]*font-weight:\s*600/i);
+  assert.match(css, /\.name\s*\{[^}]*color:\s*#00c8ff/i);
+  assert.match(css, /\.name\s*\{[^}]*0 0 16\.5px/i);
+  assert.match(css, /\.name\s*\{[^}]*url\("sparkle\.gif"\)/i);
+
+  assert.match(css, /\.bio\s*\{[^}]*font-size:\s*19px/i);
+  assert.match(css, /\.bio\s*\{[^}]*font-weight:\s*570/i);
+  assert.match(css, /\.bio\s*\{[^}]*line-height:\s*26px/i);
+  assert.match(css, /\.bio\s*\{[^}]*max-width:\s*432px/i);
+  assert.match(css, /\.bio\s*\{[^}]*margin-top:\s*5px/i);
+
+  assert.match(css, /\.socials\s*\{[^}]*margin-top:\s*30px/i);
+  assert.match(css, /\.socials\s*\{[^}]*gap:\s*9px/i);
+  assert.match(css, /\.social\s*\{[^}]*width:\s*36px/i);
+  assert.match(css, /\.social\s*\{[^}]*height:\s*36px/i);
+  assert.match(css, /\.social\s*\{[^}]*color:\s*#7b7bff/i);
+
+  assert.match(css, /\.meta\s*\{[^}]*position:\s*absolute/i);
+  assert.match(css, /\.meta\s*\{[^}]*bottom:\s*12px/i);
+  assert.match(css, /\.meta\s*\{[^}]*left:\s*15px/i);
+
+  assert.match(css, /\.player\s*\{[^}]*padding:\s*12px/i);
+  assert.match(css, /\.player\s*\{[^}]*border-radius:\s*20px/i);
+  assert.match(css, /\.player\s*\{[^}]*gap:\s*15px/i);
+  assert.match(css, /\.player-art\s*\{[^}]*width:\s*65px/i);
+  assert.match(css, /\.player-art\s*\{[^}]*height:\s*65px/i);
+  assert.match(css, /\.player-art\s*\{[^}]*border-radius:\s*10px/i);
+  assert.match(css, /\.player-art\s*\{[^}]*display:\s*block/i);
+  assert.match(css, /\.player-title\s*\{[^}]*font-size:\s*17px/i);
+  assert.match(css, /\.player-title\s*\{[^}]*font-weight:\s*500/i);
+  assert.match(css, /\.player-time\s*\{[^}]*font-size:\s*16\.5px/i);
+  assert.match(css, /\.player-controls\s*\{[^}]*gap:\s*2px/i);
+  assert.doesNotMatch(css, /\.player-controls\s*\{[^}]*background/i);
+
+  assert.match(css, /\.sound\s*\{[^}]*width:\s*60px/i);
+  assert.match(css, /\.sound\s*\{[^}]*height:\s*60px/i);
+  assert.match(css, /\.sound\s*\{[^}]*top:\s*15px/i);
+  assert.match(css, /\.sound\s*\{[^}]*left:\s*15px/i);
+  assert.match(css, /\.sound\s*\{[^}]*border-radius:\s*15px/i);
+  assert.match(css, /\.sound\s*\{[^}]*2px solid rgba\(25,\s*0,\s*255,\s*\.09\)/i);
+
+  assert.match(css, /@media\s*\(pointer:\s*fine\)/i);
+  assert.match(css, /cursor:\s*url\("cursor\.png"\)/i);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
+  assert.match(css, /\.backdrop-video\s*\{[^}]*display:\s*none/i);
+  assert.match(css, /:focus-visible/i);
+  assert.match(css, /@media\s*\(max-width:\s*640px\)/i);
+  assert.match(css, /@media\s*\(max-width:\s*370px\)/i);
+
+  assert.doesNotMatch(css, /Be Vietnam Pro/i);
+  assert.doesNotMatch(css, /aurora/i);
+  assert.doesNotMatch(css, /avatar__/i);
+  assert.doesNotMatch(css, /background-night/i);
+  assert.doesNotMatch(css, /avatar-frame/i);
 });
 
-test('site.js hydrates profile content and pending social states', async () => {
-  const js = await readFile(new URL('../assets/site.js', import.meta.url), 'utf8');
+test('site.js hydrates content, pauses video for reduced motion and controls audio', async () => {
+  const js = await readFile(localFile('assets/site.js'), 'utf8');
 
   assert.match(js, /import\s+\{\s*profile\s*\}\s+from\s+['"]\.\/profile\.js['"]/i);
   assert.match(js, /export\s+function\s+initProfile\s*\(/i);
-  for (const key of ['name', 'role', 'bio', 'location', 'avatar']) {
+  for (const key of ['name', 'bio', 'location', 'avatar']) {
     assert.match(js, new RegExp(`profile\\.${key}\\b`));
   }
   assert.match(js, /is-pending/i);
   assert.match(js, /preventDefault\(\)/i);
   assert.match(js, /initProfile\(\)/i);
-});
+  assert.match(js, /Ảnh đại diện của \$\{profile\.name\}/);
+  assert.match(js, /profile\.cover\b/);
+  assert.match(js, /\[data-player-cover\]/);
+  assert.match(js, /matchMedia\(['"]\(prefers-reduced-motion: reduce\)['"]\)/i);
+  assert.match(js, /video\.pause\(\)/i);
+  assert.match(js, /removeAttribute\(['"]src['"]\)/i);
+  assert.match(js, /addEventListener\(['"]canplay['"]/i);
 
-test('audio config, player controls and generated WAV are wired', () => {
-  assert.equal(profile.audio.src, 'media/ambient-loop.wav');
-  assert.equal(profile.audio.loop, true);
-
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(html, /<audio[^>]+preload="metadata"/);
-  assert.match(html, /<audio[^>]+\bloop\b/);
-  assert.doesNotMatch(html, /<audio[^>]+autoplay/);
-  assert.match(html, /<audio[^>]+data-audio/);
-  assert.doesNotMatch(html, /<audio[^>]+\bsrc=/);
-  assert.match(html, /data-seek/);
-  assert.match(html, /data-play/);
-  assert.match(html, /data-rewind/);
-  assert.match(html, /data-forward/);
-  assert.match(html, /data-current-time/);
-  assert.match(html, /data-duration/);
-
-  const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
-  assert.match(seek, /type="range"/);
-  assert.match(seek, /min="0"/);
-  assert.match(seek, /max="1000"/);
-  assert.match(seek, /value="0"/);
-  assert.match(seek, /aria-label="Tua nhạc"/);
-  assert.doesNotMatch(html, /<div class="player-controls"[^>]*aria-hidden/);
-  assert.doesNotMatch(html, /<div class="player-timeline"[^>]*aria-hidden/);
-
-  const js = readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8');
   assert.match(js, /export\s+function\s+initAudio\s*\(/);
   assert.match(js, /profile\.audio\.src/);
   assert.match(js, /profile\.audio\.loop/);
   assert.match(js, /audio\.play\(\)/);
   assert.match(js, /initAudio\(\)/);
-
-  const wav = readFileSync(new URL('../media/ambient-loop.wav', import.meta.url));
-  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
-  assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
-  assert.equal(wav.readUInt16LE(20), 1);
-  assert.equal(wav.readUInt16LE(22), 1);
-  assert.equal(wav.readUInt32LE(24), 22_050);
-  assert.equal(wav.readUInt16LE(34), 16);
-  assert.ok(wav.length > 500_000);
-  assert.ok(wav.length < 3_000_000);
-  assert.ok(wav.length < 2_000_000);
-  const seconds = wav.readUInt32LE(40) / (22_050 * 2);
-  assert.ok(Math.abs(seconds - 28) < 0.01, `expected ~28s of audio, got ${seconds}s`);
-});
-
-test('avatar and favicon placeholders use the S. monogram', async () => {
-  const avatar = await readFile(new URL('../assets/avatar-placeholder.svg', import.meta.url), 'utf8');
-  const favicon = await readFile(new URL('../assets/favicon.svg', import.meta.url), 'utf8');
-
-  assert.match(avatar, /viewBox="0 0 512 512"/i);
-  assert.match(avatar, />S<tspan[^>]*>\.<\/tspan>/i);
-  assert.match(favicon, /<rect[^>]*\brx=/i);
-  assert.match(favicon, />S<tspan[^>]*>\.<\/tspan>/i);
-});
-
-test('styles.css ships final motion, responsive and accessibility polish', async () => {
-  const css = await readFile(new URL('../assets/styles.css', import.meta.url), 'utf8');
-
-  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
-  assert.match(css, /overflow-x:\s*(clip|hidden)/i);
-  assert.match(css, /@media\s*\(max-width:\s*430px\)/i);
-  assert.match(css, /:focus-visible/i);
-  assert.doesNotMatch(css, /cursor:\s*url\(/i);
-
-  assert.match(css, /@keyframes\s+[a-z-]*aurora[a-z-]*/i);
-  assert.match(css, /@keyframes\s+[a-z-]*twinkle[a-z-]*/i);
-  assert.match(css, /@keyframes\s+[a-z-]*(rise|enter)[a-z-]*/i);
-  assert.match(css, /animation-duration:\s*0\.01ms/i);
-  assert.match(css, /\.player-btn\s*\{[^}]*\bwidth:\s*44px/i);
-  assert.match(css, /\.player-btn\s*\{[^}]*\bheight:\s*44px/i);
-});
-
-test('index.html includes skip navigation, labeled socials and an initially locked seek', async () => {
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-
-  assert.match(html, /<a[^>]*class="skip"[^>]*href="#main"/i);
-  assert.match(html, /<nav[^>]*class="socials"[^>]*aria-label="[^"]+"/i);
-  assert.match(html, /<main[^>]*id="main"[^>]*tabindex="-1"/i);
-
-  const seek = html.match(/<input[^>]*data-seek[^>]*>/i)?.[0] ?? '';
-  assert.match(seek, /\bdisabled\b/i);
-  assert.match(seek, /aria-valuetext="0:00 \/ --:--"/i);
-});
-
-test('player seek unlocks with duration-aware aria text and Vietnamese artist copy', async () => {
-  const js = await readFile(new URL('../assets/site.js', import.meta.url), 'utf8');
-  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-
   assert.match(js, /seek\.disabled\s*=\s*duration\s*<=\s*0/);
-  assert.match(js, /\$\{currentText\}\s*\/\s*\$\{durationText\}/);
+});
 
-  const artist = html.match(/<p[^>]*class="player-artist"[^>]*>([^<]*)<\/p>/i)?.[1]?.trim();
-  assert.ok(artist, 'missing player artist fallback');
-  assert.doesNotMatch(artist, /ambient placeholder/i);
-  assert.doesNotMatch(profile.audio.artist, /ambient placeholder/i);
-  assert.match(profile.audio.artist, /tạm/i);
+test('server and package support the clone assets', async () => {
+  const server = await readFile(localFile('tools/serve.mjs'), 'utf8');
+  assert.match(server, /\.webp['"]?\s*,\s*['"]image\/webp/i);
+  assert.match(server, /\.gif['"]?\s*,\s*['"]image\/gif/i);
+  assert.match(server, /\.mp4['"]?\s*,\s*['"]video\/mp4/i);
+
+  const pkg = JSON.parse(await readFile(localFile('package.json'), 'utf8'));
+  assert.equal(typeof pkg.scripts.start, 'string');
+  assert.equal(typeof pkg.scripts.test, 'string');
+  assert.equal(pkg.scripts.audio, undefined);
+
+  const readme = await readFile(localFile('README.md'), 'utf8');
+  assert.match(readme, /Satoshi/i);
+  assert.match(readme, /r2\.guns\.lol\/10fc444a/i);
+  assert.match(readme, /r2\.guns\.lol\/16d93932/i);
+  assert.match(readme, /cover\.mp4/i);
+  assert.match(readme, /chưa được deploy|chưa deploy/i);
 });

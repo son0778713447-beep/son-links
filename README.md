@@ -1,10 +1,13 @@
 # Sơn Links
 
-Trang bio-link một trang cho **Nguyễn Trường Sơn** — Backend Developer Intern · .NET & Web.
-Đây là project độc lập tại `E:\son-links`, không thay thế portfolio hiện có.
+Trang bio-link một trang cho **Nguyễn Trường Sơn**, clone giao diện và hiệu ứng của
+`https://guns.lol/nhan_neee`: nền video rừng đêm, lớp chấm, card kính xanh, avatar kèm
+decoration, tên phát sáng có sparkle, hàng icon social và player nhạc. Avatar và bìa
+player dùng ảnh/video cá nhân do người dùng cung cấp; bìa player là một đoạn video ngắn
+lặp lại.
 
-Trang là HTML/CSS/JS tĩnh, không framework và không có build step. Font Be Vietnam Pro
-được lưu cục bộ trong `assets/fonts/`; trang không tải font hay asset từ host bên ngoài.
+Đây là project độc lập tại `E:\son-links`, không thay thế portfolio hiện có. Trang là
+HTML/CSS/JS tĩnh, không framework và không có build step.
 
 ## Chạy local
 
@@ -25,59 +28,83 @@ npm test
 
 ```text
 E:\son-links\
-  index.html               # khung trang, metadata, skip link
+  index.html                  # khung trang, video nền, card, player
   assets\
-    profile.js             # tên, bio, avatar, nhạc và URL social
-    site.js                # hydrate nội dung, trạng thái pending, audio player
-    styles.css             # giao diện, nền động, responsive, reduced motion
-    avatar-placeholder.svg # avatar tạm chữ S.
-    favicon.svg
-    fonts\                 # Be Vietnam Pro (woff2, cục bộ)
-  media\
-    ambient-loop.wav       # nhạc nền tạm 28 giây
-  tests\content.test.mjs   # kiểm tra nội dung, audio và accessibility
-  tools\
-    serve.mjs              # static server có HTTP Range cho audio
-    make-ambient.mjs       # tạo lại nhạc nền tạm
+    profile.js                # tên, bio, avatar, bìa player, nhạc và URL social
+    site.js                   # hydrate nội dung, pending state, audio, reduced motion
+    styles.css                # clone layout/effect của reference
+    avatar.webp               # avatar cá nhân
+    avatar-decoration.png     # decoration gốc
+    cover.mp4                 # bìa player động (loop 256×256)
+    cover-poster.webp         # poster của bìa player
+    dot.png                   # lớp chấm nền
+    sparkle.gif               # sparkle sau tên
+    cursor.png                # custom cursor
+    fonts\satoshi.woff2       # Satoshi variable font
+  tests\content.test.mjs      # kiểm tra nội dung, asset, audio và accessibility
+  tools\serve.mjs             # static server có HTTP Range
 ```
+
+Video nền và nhạc dùng URL remote của reference để repo không phình to:
+
+```text
+https://r2.guns.lol/10fc444a-76ee-44b7-8a87-8e20af33635c.mov
+https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3
+```
+
+Trang cần mạng để tải video nền và nhạc. Các asset còn lại đều local; bìa player là
+`assets/cover.mp4` (256×256, không tiếng, khoảng 108 KB) nên tải rất nhẹ.
 
 ## Thay avatar
 
-Cách nhanh nhất là ghi đè `assets/avatar-placeholder.svg` bằng ảnh thật (giữ nguyên tên
-file và đường dẫn tương đối). Ảnh nên vuông, tối thiểu 256×256 px.
-
-Nếu dùng file JPG/PNG/WEBP, đặt file trong `assets/` rồi sửa `avatar` trong
-`assets/profile.js`:
+Ghi đè `assets/avatar.webp` bằng ảnh vuông (tối thiểu 256×256 px), hoặc đổi `avatar`
+trong `assets/profile.js`:
 
 ```js
 avatar: 'assets/avatar-cua-ban.jpg',
 ```
 
-`initProfile()` trong `assets/site.js` đang đặt alt là “Ảnh đại diện tạm của …”.
-Khi thay ảnh thật, sửa câu alt đó cho phù hợp.
+Nếu đổi sang file khác, đặt file trong `assets/` và cập nhật đường dẫn. `initProfile()`
+trong `assets/site.js` đặt alt thành “Ảnh đại diện của …”.
+
+## Thay bìa động của player
+
+Bìa player là video vuông lặp lại, không tiếng. Ghi đè hai file:
+
+```text
+assets/cover.mp4           # video 1:1, H.264/MP4, nên ngắn và nhẹ
+assets/cover-poster.webp   # frame đầu của video, dùng làm poster
+```
+
+Hoặc đổi đường dẫn trong `assets/profile.js`:
+
+```js
+cover: {
+  src: 'assets/cover.mp4',
+  poster: 'assets/cover-poster.webp',
+},
+```
+
+Video được đặt trong khung 65×65 với `object-fit: cover`, tự phát khi trang mở nhưng
+luôn `muted` và `loop`; video không có tiếng nên không ảnh hưởng đến nhạc. Với
+`prefers-reduced-motion: reduce`, video bìa dừng và hiển thị poster tĩnh.
 
 ## Thay nhạc nền
 
-Ghi đè `media/ambient-loop.wav` bằng file WAV của bạn, hoặc sửa `audio` trong
-`assets/profile.js`:
+Sửa `audio` trong `assets/profile.js`:
 
 ```js
 audio: {
-  src: 'media/ambient-loop.wav',
+  src: 'https://example.com/nhac-cua-ban.mp3',
   title: 'Tên bản nhạc',
   artist: 'Tên nghệ sĩ',
   loop: true,
 },
 ```
 
-Giữ đường dẫn tương đối. Nếu đổi định dạng file, cập nhật `src` tương ứng. Muốn tạo lại
-bản ambient placeholder hiện tại:
-
-```powershell
-npm run audio
-```
-
-Nhạc không bao giờ tự phát; người dùng phải bấm nút play hoặc nút loa ở góc trên trái.
+Có thể dùng file local trong `assets/` hoặc `media/`; giữ đường dẫn tương đối nếu chạy
+local. Nhạc không bao giờ tự phát; người dùng phải bấm nút play hoặc nút loa ở góc trên
+trái.
 
 ## Thêm link Facebook / Telegram / Zalo / Steam
 
@@ -102,5 +129,8 @@ socials: [
 
 - Trang chỉ chạy local, **chưa được deploy** và không có backend.
 - Không có màn hình “click to enter”, không có số lượt xem hay thống kê giả.
-- Có hỗ trợ `prefers-reduced-motion: reduce`: nền động và hiệu ứng vào trang dừng lại.
-- `DESIGN.md` là tài liệu thiết kế gốc của project.
+- Có hỗ trợ `prefers-reduced-motion: reduce`: video nền, bìa player, decoration, glow tên
+  và hiệu ứng vào trang dừng lại; bìa player chuyển về poster tĩnh.
+- Avatar và bìa player là asset cá nhân do người dùng cung cấp. Các asset còn lại lấy từ
+  reference theo xác nhận của người dùng; thay bằng asset cá nhân nếu cần.
+- `DESIGN.md` là tài liệu thiết kế của project.

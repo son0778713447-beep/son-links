@@ -5,11 +5,15 @@ export const profile = {
   bio: 'Sinh viên Công nghệ phần mềm ĐH Nha Trang. Đang thực tập .NET tại Sweetsoft.',
   location: 'Nha Trang, Việt Nam',
   portfolioUrl: 'https://son0778713447-beep.github.io/cv/',
-  avatar: 'assets/avatar-placeholder.svg',
+  avatar: 'assets/avatar.webp',
+  cover: {
+    src: 'assets/cover.mp4',
+    poster: 'assets/cover-poster.webp',
+  },
   audio: {
-    src: 'media/ambient-loop.wav',
-    title: 'Midnight Signal',
-    artist: 'Sơn Links · nhạc nền tạm',
+    src: 'https://r2.guns.lol/16d93932-6949-4337-bbba-bd0bbf94b5e0.mp3',
+    title: '一点点（为什么晚上总是有星星）- 董唧唧',
+    artist: '董唧唧',
     loop: true,
   },
   socials: [
