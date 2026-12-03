@@ -326,7 +326,7 @@ main:focus {
   place-items: center;
   width: 100%;
   height: 100%;
-  padding: 24px;
+  padding: clamp(16px, 4vw, 24px);
   color: var(--accent);
   text-align: center;
   cursor: pointer;
