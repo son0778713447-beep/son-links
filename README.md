@@ -208,13 +208,14 @@ audio: {
 
 ## Liên kết social
 
-Sáu icon trong `assets/profile.js` (`socials`, cùng `index.html`) là **link live**,
-đúng thứ tự: **Facebook, Discord, Zalo, Steam, GitHub, Email**.
+Bảy icon trong `assets/profile.js` (`socials`, cùng `index.html`) là **link live**,
+đúng thứ tự: **Facebook, Discord, TikTok, Zalo, Steam, GitHub, Email**.
 
 ```js
 socials: [
   { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN' },
   { id: 'discord', label: 'Discord', url: 'https://discord.com/users/656866942581473280' },
+  { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@son290620050' },
   { id: 'zalo', label: 'Zalo', url: 'https://zalo.me/0389078582' },
   { id: 'steam', label: 'Steam', url: 'https://steamcommunity.com/profiles/76561199576549086' },
   { id: 'github', label: 'GitHub', url: 'https://github.com/son0778713447-beep' },
@@ -222,10 +223,12 @@ socials: [
 ],
 ```
 
-- Link `http(s)` (`Facebook`, `Discord`, `Zalo`, `Steam`, `GitHub`) mở tab mới với
+- Link `http(s)` (`Facebook`, `Discord`, `TikTok`, `Zalo`, `Steam`, `GitHub`) mở tab mới với
   `target="_blank"` + `rel="noopener noreferrer"`; `mailto:` (`Email`) mở ứng dụng mail.
 - SVG `aria-hidden="true" focusable="false"`; không còn trạng thái cập nhật.
-- Logo Facebook, Discord, Zalo, Steam, GitHub, Email là icon Simple Icons/local.
+- Logo Facebook, Discord, TikTok, Zalo, Steam, GitHub, Email là icon Simple Icons/local.
+- Icon `36px`, gap `9px`; ở `max-width: 359px` icon co còn `32px` và gap `6px` để bảy
+  icon vừa một hàng trong bề rộng nội dung card `320px`.
 - Link `Hồ sơ ↗` (`data-profile-portfolio`) nằm ở meta cuối card, `portfolioUrl` trong
   cùng file `assets/profile.js`; nhãn tiếng Việt **Hồ sơ ↗** (không còn nhãn `Portfolio`).
 

@@ -888,6 +888,18 @@ main {
   }
 }
 
+@media (max-width: 359px) {
+  .socials {
+    gap: 6px;
+  }
+
+  .social,
+  .social svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @media (pointer: fine) {
   body,
   a,
