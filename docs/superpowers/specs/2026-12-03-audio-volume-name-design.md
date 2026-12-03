@@ -35,6 +35,20 @@ unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169,
 Chữ Latin vẫn do Satoshi vẽ; chỉ các ký tự tiếng Việt mà Satoshi thiếu mới rơi sang
 Be Vietnam Pro. Cách này giữ được phần lớn giao diện reference và sửa đúng gốc lỗi.
 
+Ngoại lệ đã được kiểm chứng: Satoshi tự ghép `ễ` từ `ê` + dấu ngã bằng GSUB `ccmp`,
+nên dù `unicode-range` loại trừ U+1EC5, Chrome vẫn vẽ `ễ` bằng Satoshi với dấu lệch.
+Vì vậy riêng `.name` dùng `"Satoshi VN"` (Be Vietnam Pro) trước Satoshi:
+
+```css
+.name {
+  font-family: "Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+```
+
+`letter-spacing: -0.01em` bảo đảm tên vẫn một dòng ở 320px (Be Vietnam Pro rộng hơn
+Satoshi khoảng 4%). Các phần còn lại của trang vẫn dùng Satoshi + fallback.
+
 ### 3.2. Autoplay
 
 - Thêm `autoplay` cho `<audio data-audio>`.
