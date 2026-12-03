@@ -77,11 +77,13 @@ không phải dependency mới.
   cách tên `5px`.
 - Social row: cách bio `30px`; icon `36×36`, gap `9px` (giảm còn `8px` ở 320px), màu
   `#7b7bff` + glow xanh; tất cả sáu icon là link live.
-- Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí bên trái, bộ đếm
-  lượt xem `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,
+- Meta: absolute `bottom: 12px; left/right: 15px`; **ba mục**: vị trí + bộ đếm lượt xem
+  gói trong nhóm trái `.meta-left` (`inline-flex`, `align-items: center`, `gap: 7px`,
+  `min-width: 0`); `.views` (icon mắt `14px` + số, `inline-flex`, `gap 5px`, `nowrap`,
   `tabular-nums`, `--accent-soft`, `hidden` khi không có dữ liệu, `aria-label`/`title`
-  `Lượt xem trang` → `Lượt xem: N`), **Hồ sơ ↗** bên phải; chữ nhỏ màu cyan mờ; vừa `320px`
-  không tràn ngang.
+  `Lượt xem trang` → `Lượt xem: N`) **nằm ngay bên phải** vị trí “Nha Trang, Việt Nam”,
+  cách 7px, nhóm `.meta-left` căn trái; **Hồ sơ ↗** bên phải căn phải; chữ nhỏ màu cyan
+  mờ; vừa `320px` không tràn ngang.
 
 ### Player
 

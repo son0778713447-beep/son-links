@@ -231,8 +231,11 @@ socials: [
 
 ### Bộ đếm lượt xem (Abacus)
 
-- Meta góc dưới card có ba mục: vị trí, **lượt xem** (icon mắt + số, `aria-label`/
-  `title` `Lượt xem trang`, sau khi tải `Lượt xem: N`), và `Hồ sơ ↗`.
+- Meta góc dưới card có ba mục: vị trí + **lượt xem** gói trong nhóm trái `.meta-left`
+  (`inline-flex`, `align-items: center`, `gap: 7px`, `min-width: 0`); icon mắt + số
+  **nằm ngay bên phải** “Nha Trang, Việt Nam”, cách 7px, nhóm căn trái; `aria-label`/
+  `title` `Lượt xem trang`, sau khi tải `Lượt xem: N`; `Hồ sơ ↗` vẫn căn phải; cả ba
+  mục vẫn vừa 320px không tràn ngang.
 - `initViews()` trong `assets/site.js` gọi
   `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits`
   (`cache: 'no-store'`, `Accept: application/json`, `AbortController` timeout 5s).

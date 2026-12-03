@@ -295,6 +295,11 @@ test('view counter wires Abacus with graceful hidden fallback', async () => {
   const viewsIdx = meta.indexOf('data-views');
   const portIdx = meta.indexOf('data-profile-portfolio');
   assert.ok(locIdx >= 0 && viewsIdx > locIdx && portIdx > viewsIdx, 'views sits between location and portfolio');
+  assert.match(
+    meta,
+    /<span class="meta-left">[\s\S]*?data-profile-location[\s\S]*?data-views[\s\S]*?<\/span>\s*<a\b[^>]*data-profile-portfolio/i,
+    'location and views share a left group',
+  );
 
   // site.js wiring
   assert.match(js, /export\s+(?:async\s+)?function\s+initViews\s*\(/);
@@ -317,6 +322,11 @@ test('view counter wires Abacus with graceful hidden fallback', async () => {
   assert.match(css, /\.views\s*\{[^}]*font-variant-numeric:\s*tabular-nums/i);
   assert.match(css, /\.views\s*\{[^}]*color:\s*var\(--accent-soft\)/i);
   assert.match(css, /\.views\[hidden\]\s*\{[^}]*display:\s*none/i);
+
+  // CSS: left group
+  assert.match(css, /\.meta-left\s*\{[^}]*display:\s*inline-flex/i);
+  assert.match(css, /\.meta-left\s*\{[^}]*align-items:\s*center/i);
+  assert.match(css, /\.meta-left\s*\{[^}]*gap:\s*7px/i);
 });
 
 test('styles.css reproduces the reference measurements and motion', async () => {
