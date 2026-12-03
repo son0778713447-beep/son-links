@@ -161,8 +161,8 @@ export function initAudio() {
       button.setAttribute('title', label);
     }
 
-    if (playIcon) playIcon.hidden = playing;
-    if (pauseIcon) pauseIcon.hidden = !playing;
+    if (playIcon) playIcon.toggleAttribute('hidden', playing);
+    if (pauseIcon) pauseIcon.toggleAttribute('hidden', !playing);
   }
 
   async function togglePlayback() {
