@@ -183,7 +183,8 @@ audio: {
   full-size**, `♪` `aria-hidden` nhỏ, `.intro-title` **“Hello cậu”** + `.intro-wave`
   `👋` `aria-hidden` `intro-wave` (wave `-8deg`→`10deg`→`-8deg` ~2.4s, `transform-origin`
   cổ tay; tắt khi reduced-motion, font tiếng Việt an toàn), `.intro-line.intro-sub`
-  **“Chúc cậu một ngày vui vẻ”** (`intro-sub`), `.intro-line.intro-cta`
+  **“Chúc cậu một ngày vui vẻ”** (`intro-sub`, `clamp(16px,4.2vw,18px)` 600, kèm
+  `.intro-smile` `😊` `aria-hidden` ngay sau câu), `.intro-line.intro-cta`
   **“Chạm vào bất kì để tận hưởng nhạc nhé”** (nhỏ hơn, cyan mờ hơn); spans không `<h1>`;
   không bị busy; vừa 320/390/1440 không tràn ngang.
 - Bấm/chạm **bất kỳ đâu** trên gate (hoặc `Enter`/`Space`/`Escape` bàn phím): guard chống

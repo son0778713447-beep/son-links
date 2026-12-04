@@ -166,7 +166,8 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   **“Hello cậu”** + `.intro-wave` `👋` `aria-hidden` `intro-wave` (wave `-8deg`→`10deg`→`-8deg`
   ~2.4s, `transform-origin` cổ tay; reduced-motion tắt) `"Satoshi VN","Satoshi",...`
   `clamp(34px,10vw,56px)` 600 cyan `text-shadow`, `.intro-line.intro-sub` **“Chúc cậu một
-  ngày vui vẻ”** `clamp(13px,3.6vw,15px)` cyan mờ `id="intro-sub"`, `.intro-line.intro-cta`
+  ngày vui vẻ”** `clamp(16px,4.2vw,18px)` 600 cyan mờ `id="intro-sub"` + `.intro-smile`
+  `😊` `aria-hidden` (`margin-left: .18em`, `inline-block`), `.intro-line.intro-cta`
   **“Chạm vào bất kì để tận hưởng nhạc nhé”** `clamp(12px,3.4vw,14px)` mờ hơn; `♪` `.intro-note`
   `aria-hidden` nhỏ; spans không `<h1>`; không busy; không tràn ngang 320/390/1440.
 - Bấm/chạm bất kỳ đâu / `Enter`/`Space`/`Escape`: chống đóng hai lần, class `is-leaving`
