@@ -73,13 +73,18 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   `#9147ff` nút play trắng; offline/invisible xám `#84858d` vòng rỗng.
 - Khoảng cách avatar → tên: `7px`.
 - Tên: Satoshi `600`, `39.5px` ở desktop, co lại để vừa một dòng ở mobile; line-height `55px`;
-  màu `#00c8ff`; glow `0 0 16.5px`; nền là `assets/sparkle.gif`.
+  màu `#00c8ff`; glow `0 0 16.5px`.
+- Overlay `.name-stars` tĩnh nằm ngoài `h1` (để `setText()` không xóa): 20 ngôi sao
+  `✦`/`·`, 7–17px, twinkle so le 5.1–6.4s, mỗi sao sáng khoảng 26% chu kỳ; `aria-hidden`,
+  `pointer-events: none`; ẩn hoàn toàn khi reduced motion.
 - Font: Satoshi là font chính và vẫn vẽ chữ Latin. Fallback tiếng Việt là **subset Inter
-  (OFL)** dưới family alias nội bộ **"Satoshi VN"** = Inter 400/500/600
+  v20 chính thức (OFL)** dưới family alias nội bộ **"Satoshi VN"** = Inter 400/500/600
   (`assets/fonts/inter-vietnamese-400.woff2`, `inter-vietnamese-500.woff2`,
-  `inter-vietnamese-600.woff2`; `unicode-range` chỉ chữ tiếng Việt, không đổi chữ Latin).
+  `inter-vietnamese-600.woff2`; ba file giống hệt vì subset là variable font phủ
+  100–900; `unicode-range` chỉ chữ tiếng Việt, không đổi chữ Latin).
   Vì Satoshi và Be Vietnam Pro đặt dấu tiếng Việt sai ở cỡ chữ nhỏ, dấu huyền/dấu ngã của
-  Inter căn giữa, dính với nguyên âm và hợp phong cách hình học. `body` stack
+  Inter căn giữa, dính với nguyên âm và hợp phong cách hình học; bản chính thức này căn
+  dấu ngã của `ễ` giữa nguyên âm. `body` stack
   `"Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif`: fallback tiếng Việt đứng
   trước để glyph tiếng Việt sẵn có của Satoshi không thắng, `unicode-range` giữ chữ Latin
   trên Satoshi, không còn rơi sang Segoe UI cho ký tự tiếng Việt.
@@ -138,8 +143,11 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   `z-index: -1`, autoplay muted loop playsinline.
 - Lớp `assets/dot.png` lặp lại full viewport, `z-index: -1`.
 - Cursor gốc `assets/cursor.png` chỉ bật trên thiết bị có pointer chính xác.
-- Asset nhỏ lưu cục bộ: avatar, decoration, cover MP4 + poster, dot, sparkle, cursor,
-  Satoshi + subset Inter tiếng Việt (fallback chữ tiếng Việt "Satoshi VN"), năm MP3 `assets/music/*.mp3`.
+- Đuôi sao `.cursor-trail` fixed `z-index: 9000`, `pointer-events: none`, `aria-hidden`;
+  chỉ tạo hạt khi `pointerType === 'mouse'`, throttle 45ms, tối đa 24 hạt, mỗi hạt 750ms
+  rồi tự xóa; tắt khi reduced motion.
+- Asset nhỏ lưu cục bộ: avatar, decoration, cover MP4 + poster, dot, cursor,
+  Satoshi + subset Inter v20 tiếng Việt (fallback chữ tiếng Việt "Satoshi VN"), năm MP3 `assets/music/*.mp3`.
 - Video nền dùng URL remote của reference; audio: track 1 URL remote + năm MP3 local.
 - Bìa player local rất nhẹ (khoảng 108 KB) nên không cần đưa lên remote.
 
@@ -147,11 +155,12 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 
 - Background: video gốc tự chạy; không thêm gradient/aurora tự vẽ.
 - Avatar: decoration gốc float rất nhẹ và glow pulse; không thêm vòng hoa tự tạo.
-- Tên: sparkle GIF gốc chạy trong nền chữ + glow pulse.
+- Tên: glow pulse + 20 sao twinkle so le; không còn lớp sparkle GIF nền.
 - Bìa player: video ngắn tự chạy, lặp lại, luôn muted; có poster dự phòng.
 - Card/player: fade + rise nhẹ khi vào trang.
 - `prefers-reduced-motion: reduce`: tắt video nền, dừng bìa player và hiển thị poster,
-  tắt float/glow pulse/entrance, bỏ sparkle GIF; giữ glow tĩnh, nội dung và màu tĩnh.
+  tắt float/glow pulse/entrance, tắt 20 sao và đuôi sao theo con trỏ; giữ glow tĩnh,
+  nội dung và màu tĩnh.
 
 ## 6. Tương tác
 
@@ -215,7 +224,6 @@ E:\son-links\
     cover.mp4
     cover-poster.webp
     dot.png
-    sparkle.gif
     cursor.png
     fonts\satoshi.woff2
     fonts\inter-vietnamese-400.woff2
@@ -244,8 +252,9 @@ E:\son-links\
 - `npm test` pass.
 - Render 320, 390, 1440; không tràn ngang; card/player đúng tỉ lệ.
 - Avatar cá nhân hiển thị tròn, decoration đúng vị trí.
-- Video nền chạy, bìa player lặp lại, decoration và tên có motion.
-- Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
+- Video nền chạy, bìa player lặp lại, decoration và tên có motion; 20 sao twinkle quanh
+  tên, không còn nền `sparkle.gif`; đuôi sao chạy trên pointer chính xác.
+- Reduced-motion tắt video nền/bìa player, hiển thị poster, tắt 20 sao và đuôi sao.
 - Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek hoạt động; **Bài trước/Bài tiếp theo** chuyển track + auto-advance + wrap; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
 - Bảy social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
 - Chấm Discord hiện đúng năm trạng thái (online/idle/dnd/streaming/offline), đúng góc

@@ -2,7 +2,8 @@
 
 Trang bio-link một trang cho **Nguyễn Trường Sơn**, clone giao diện và hiệu ứng của
 `https://guns.lol/nhan_neee`: nền video rừng đêm, lớp chấm, card kính xanh, avatar kèm
-decoration, tên phát sáng có sparkle, hàng icon social và player nhạc. Avatar có thêm
+decoration, tên phát sáng có 20 ngôi sao lấp lánh, đuôi sao nhỏ theo con trỏ, hàng icon
+social và player nhạc. Avatar có thêm
 **chấm trạng thái Discord trực tiếp** ở góc dưới-phải. Avatar và bìa player dùng ảnh/video
 cá nhân do người dùng cung cấp; bìa player là một đoạn video ngắn lặp lại.
 
@@ -37,19 +38,18 @@ E:\son-links\
   index.html                  # khung trang, video nền, card, player
   assets\
     profile.js                # tên, bio, avatar, bìa player, nhạc, URL social và Discord ID
-    site.js                   # hydrate nội dung, social, audio, âm lượng, reduced motion, trạng thái Discord, lượt xem
+    site.js                   # hydrate nội dung, social, audio, âm lượng, reduced motion, đuôi sao, trạng thái Discord, lượt xem
     styles.css                # clone layout/effect của reference
     avatar.webp               # avatar cá nhân
     avatar-decoration.png     # decoration gốc
     cover.mp4                 # bìa player động (loop 256×256)
     cover-poster.webp         # poster của bìa player
     dot.png                   # lớp chấm nền
-    sparkle.gif               # sparkle sau tên
     cursor.png                # custom cursor
     fonts\satoshi.woff2       # Satoshi variable font
-    fonts\inter-vietnamese-400.woff2 # Inter Vietnamese 400 (fallback chữ tiếng Việt "Satoshi VN")
-    fonts\inter-vietnamese-500.woff2 # Inter Vietnamese 500 (fallback chữ tiếng Việt "Satoshi VN")
-    fonts\inter-vietnamese-600.woff2 # Inter Vietnamese 600 (fallback chữ tiếng Việt "Satoshi VN")
+    fonts\inter-vietnamese-400.woff2 # official Inter v20 Vietnamese subset (fallback "Satoshi VN")
+    fonts\inter-vietnamese-500.woff2 # same variable subset
+    fonts\inter-vietnamese-600.woff2 # same variable subset
     music\                    # năm MP3 local của playlist
       love-is-a-beautiful-pain.mp3
       co-chut-ngot-ngao.mp3
@@ -80,10 +80,13 @@ nên tải rất nhẹ.
 ### Font
 
 - Font chính là **Satoshi** variable (`assets/fonts/satoshi.woff2`); Satoshi vẫn vẽ chữ Latin.
-- **Fallback tiếng Việt là subset Inter (OFL)** `inter-vietnamese-400.woff2` /
+- **Fallback tiếng Việt là subset Inter v20 chính thức (OFL)** `inter-vietnamese-400.woff2` /
   `inter-vietnamese-500.woff2` / `inter-vietnamese-600.woff2` (`assets/fonts/`) dưới **family
   alias nội bộ `"Satoshi VN"`**, làm **fallback chỉ cho chữ tiếng Việt** qua `unicode-range`,
   không ảnh hưởng chữ Latin.
+- Ba file `inter-vietnamese-*.woff2` giống hệt nhau vì subset là variable font phủ
+  100–900; cùng một file phục vụ 400/500/600. Bản chính thức này căn dấu ngã của `ễ`
+  giữa nguyên âm; subset cũ đẩy dấu ngã sang phải.
 - Vì sao: Satoshi và Be Vietnam Pro đặt dấu tiếng Việt sai ở cỡ chữ nhỏ; dấu huyền/dấu ngã
   của Inter căn giữa, dính với nguyên âm và hợp phong cách hình học.
 - `body` dùng stack `"Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif`: fallback
@@ -293,8 +296,11 @@ socials: [
 - Không có màn hình “click to enter”, không có thống kê giả; số lượt xem lấy từ API
   Abacus toàn cục (`son-links-nts/visits-2026`), ẩn khi không lấy được.
 - Có hỗ trợ `prefers-reduced-motion: reduce`: video nền và bìa player dừng (bìa hiển thị
-  poster tĩnh), decoration và glow pulse của tên dừng, hiệu ứng vào trang tắt; glow tĩnh
-  của tên vẫn giữ.
+  poster tĩnh), decoration và glow pulse của tên dừng, 20 sao trên tên và đuôi sao theo
+  con trỏ tắt, hiệu ứng vào trang tắt; glow tĩnh của tên vẫn giữ.
+- Đuôi sao theo con trỏ chỉ chạy trên pointer chính xác (`pointerType === 'mouse'`), throttle
+  45ms, tối đa 24 hạt, mỗi hạt tan sau 750ms; lớp phủ `pointer-events: none` nên không
+  chặn click.
 - Avatar và bìa player là asset cá nhân do người dùng cung cấp. Các asset còn lại lấy từ
   reference theo xác nhận của người dùng; thay bằng asset cá nhân nếu cần.
 - `DESIGN.md` là tài liệu thiết kế của project.
