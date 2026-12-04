@@ -29,10 +29,12 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
 - Vị trí: **Nha Trang, Việt Nam**
 - Portfolio: `https://son0778713447-beep.github.io/cv/`, nhãn **Hồ sơ ↗**
 - Social (link live, thứ tự): Facebook `https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN`,
-  Discord `https://discord.com/users/656866942581473280`, TikTok
+  Discord `https://discord.com/users/1124362061523193906`, TikTok
   `https://www.tiktok.com/@son290620050`, Zalo `https://zalo.me/0389078582`,
   Steam `https://steamcommunity.com/profiles/76561199576549086`, GitHub
   `https://github.com/son0778713447-beep`, Email `mailto:son.nt.65cntt@ntu.edu.vn`.
+  Discord ID `1124362061523193906` (`sunsunn4924`) là nguồn cho cả link social và chấm
+  trạng thái; ID cũ `656866942581473280` là tài khoản khác (`nhan_neee`).
 - Lượt xem: Abacus `GET https://abacus.jasoncameron.dev/hit/son-links-nts/visits-2026`,
   **production key `son-links-nts/visits-2026`**, toàn cục (**mỗi lần tải +1**), `Intl.NumberFormat('vi-VN')`,
   ẩn khi lỗi, **không cookie, không `localStorage`**. Key tạo bằng `/create` để có admin
@@ -64,6 +66,11 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   `rgba(25,0,255,.1)`.
 - Không border, không shadow, không backdrop blur.
 - Avatar `118×118`, ảnh tròn; decoration `137×137` đặt absolute, lệch `-9.5px`.
+- Chấm trạng thái Discord `24×24` ở góc dưới-phải avatar (`right: 1px; bottom: 1px`),
+  icon `18×18`, viền 3px `--status-ring: #0b1020`, `z-index: 10000` (trên decoration
+  `9999`); ẩn `hidden` khi chưa có dữ liệu. Năm biến thể: online xanh đặc `#45a366`;
+  idle vàng `#ffc04e` khuyết trăng; dnd đỏ `#da3e44` gạch ngang; streaming tím
+  `#9147ff` nút play trắng; offline/invisible xám `#84858d` vòng rỗng.
 - Khoảng cách avatar → tên: `7px`.
 - Tên: Satoshi `600`, `39.5px` ở desktop, co lại để vừa một dòng ở mobile; line-height `55px`;
   màu `#00c8ff`; glow `0 0 16.5px`; nền là `assets/sparkle.gif`.
@@ -182,6 +189,13 @@ Fallback chữ tiếng Việt là **subset Inter (OFL)** (family alias nội b�
   listener mở khóa autoplay; lỗi media gỡ listener này và không gọi `play()` sau lỗi.
 - Bìa player không có tiếng và không ảnh hưởng đến nhạc.
 - Social có URL: mở tab mới với `rel="noopener noreferrer"`.
+- **Presence Discord live**: `initDiscordStatus()` gọi Lanyard REST
+  `https://api.lanyard.rest/v1/users/${profile.discordId}` mỗi 30 giây, bỏ qua khi tab
+  ẩn, refresh ngay khi tab hiện lại, timeout 5 giây, không chồng request. `activities`
+  có `type === 1` → streaming; còn lại map `online`/`idle`/`dnd`/`offline`; trạng thái
+  lạ hoặc lỗi 404/mạng/timeout/JSON → ẩn chấm. `aria-label`/`title` tiếng Việt:
+  Đang hoạt động, Đang chờ, Không làm phiền, Đang phát trực tiếp, Ngoại tuyến. Presence
+  công khai qua Lanyard; không bot/backend/dependency mới.
 - Bàn phím: skip link, focus ring, Enter/Space trên button, arrow keys trên seek.
 - Không fake view count, không fake số liệu; số lượt xem lấy từ Abacus toàn cục,
   mỗi lần tải +1, ẩn khi lỗi, không cookie/không storage.
@@ -218,9 +232,10 @@ E:\son-links\
 ```
 
 - Static HTML/CSS/JS, không framework, không build step.
-- `assets/profile.js` là nguồn dữ liệu duy nhất cho tên, bio, avatar, bìa player, nhạc và social.
+- `assets/profile.js` là nguồn dữ liệu duy nhất cho tên, bio, avatar, bìa player, nhạc,
+  social và Discord ID (`discordId`).
 - Video nền remote; audio: track 1 remote + năm MP3 local `assets/music/*.mp3`; mọi asset còn
-  lại local.
+  lại local. Presence lấy từ Lanyard REST, không có backend riêng.
 - Không deploy, không push.
 
 ## 8. Kiểm tra
@@ -232,5 +247,8 @@ E:\son-links\
 - Reduced-motion tắt video nền/bìa player, hiển thị poster và tắt motion.
 - Audio autoplay khi trình duyệt cho phép + fallback một lần khi bị chặn; play/pause/seek hoạt động; **Bài trước/Bài tiếp theo** chuyển track + auto-advance + wrap; âm lượng `0–100` mặc định `80`, `0` tắt tiếng, lưu `localStorage`.
 - Bảy social đúng URL và thứ tự; GitHub/Email/portfolio `Hồ sơ ↗` đúng URL.
+- Chấm Discord hiện đúng năm trạng thái (online/idle/dnd/streaming/offline), đúng góc
+  dưới-phải, 24px/18px; ẩn khi 404/mạng/timeout/JSON sai/trạng thái lạ; cập nhật sau 30
+  giây; không tràn ngang hoặc đè tên/bio ở 320/390/1440; reduced motion vẫn hiện chấm.
 - Console không lỗi; request local không 404.
 - So screenshot với reference tại 390×844 và 1440×900.

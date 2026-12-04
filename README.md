@@ -2,9 +2,9 @@
 
 Trang bio-link một trang cho **Nguyễn Trường Sơn**, clone giao diện và hiệu ứng của
 `https://guns.lol/nhan_neee`: nền video rừng đêm, lớp chấm, card kính xanh, avatar kèm
-decoration, tên phát sáng có sparkle, hàng icon social và player nhạc. Avatar và bìa
-player dùng ảnh/video cá nhân do người dùng cung cấp; bìa player là một đoạn video ngắn
-lặp lại.
+decoration, tên phát sáng có sparkle, hàng icon social và player nhạc. Avatar có thêm
+**chấm trạng thái Discord trực tiếp** ở góc dưới-phải. Avatar và bìa player dùng ảnh/video
+cá nhân do người dùng cung cấp; bìa player là một đoạn video ngắn lặp lại.
 
 Đây là project độc lập tại `E:\son-links`, không thay thế portfolio hiện có. Trang là
 HTML/CSS/JS tĩnh, không framework và không có build step.
@@ -36,8 +36,8 @@ dependency và không build step, nên các kiểm tra đó không nằm trong `
 E:\son-links\
   index.html                  # khung trang, video nền, card, player
   assets\
-    profile.js                # tên, bio, avatar, bìa player, nhạc và URL social
-    site.js                   # hydrate nội dung, social, audio, âm lượng, reduced motion, lượt xem
+    profile.js                # tên, bio, avatar, bìa player, nhạc, URL social và Discord ID
+    site.js                   # hydrate nội dung, social, audio, âm lượng, reduced motion, trạng thái Discord, lượt xem
     styles.css                # clone layout/effect của reference
     avatar.webp               # avatar cá nhân
     avatar-decoration.png     # decoration gốc
@@ -227,7 +227,7 @@ Bảy icon trong `assets/profile.js` (`socials`, cùng `index.html`) là **link 
 ```js
 socials: [
   { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN' },
-  { id: 'discord', label: 'Discord', url: 'https://discord.com/users/656866942581473280' },
+  { id: 'discord', label: 'Discord', url: 'https://discord.com/users/1124362061523193906' },
   { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@son290620050' },
   { id: 'zalo', label: 'Zalo', url: 'https://zalo.me/0389078582' },
   { id: 'steam', label: 'Steam', url: 'https://steamcommunity.com/profiles/76561199576549086' },
@@ -244,6 +244,27 @@ socials: [
   icon vừa một hàng trong bề rộng nội dung card `320px`.
 - Link `Hồ sơ ↗` (`data-profile-portfolio`) nằm ở meta cuối card, `portfolioUrl` trong
   cùng file `assets/profile.js`; nhãn tiếng Việt **Hồ sơ ↗** (không còn nhãn `Portfolio`).
+
+### Chấm trạng thái Discord
+
+- Chấm tròn **24×24** nằm ở góc **dưới-phải** avatar (`right: 1px; bottom: 1px`), icon
+  **18×18**, viền 3px màu `--status-ring: #0b1020` để tách khỏi ảnh; `z-index` nằm trên
+  decoration. Trạng thái ẩn (`hidden`) cho tới khi có dữ liệu thật.
+- Nguồn presence: **Lanyard REST**
+  `GET https://api.lanyard.rest/v1/users/${profile.discordId}`. Discord ID hiện tại là
+  `1124362061523193906` (`sunsunn4924`), khai báo một lần ở `discordId` trong
+  `assets/profile.js`; link social Discord cũng dựng từ ID này.
+- `initDiscordStatus()` trong `assets/site.js` cập nhật **30 giây/lần**, bỏ qua request
+  khi tab ẩn và refresh ngay khi tab hiện lại; mỗi request có `AbortController` timeout
+  5 giây, `cache: 'no-store'`, không chồng request.
+- Icon và màu theo Discord: **online** xanh `#45a366`; **idle** vàng `#ffc04e` khuyết
+  hình trăng; **dnd** đỏ `#da3e44` có gạch ngang; **streaming** tím `#9147ff` có nút play
+  (khi `activities` có `type === 1`); **offline/invisible** xám `#84858d` vòng rỗng.
+- `aria-label`/`title` tiếng Việt: `Đang hoạt động`, `Đang chờ`, `Không làm phiền`,
+  `Đang phát trực tiếp`, `Ngoại tuyến`.
+- 404 / lỗi mạng / timeout / JSON sai / trạng thái lạ: **ẩn chấm**, không bao giờ hiện
+  trạng thái giả. Lanyard công khai presence của tài khoản; trang không cần bot, backend
+  hay dependency mới.
 
 ### Bộ đếm lượt xem (Abacus)
 
