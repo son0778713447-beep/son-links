@@ -104,7 +104,6 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/cover.mp4',
     'assets/cover-poster.webp',
     'assets/dot.png',
-    'assets/sparkle.gif',
     'assets/cursor.png',
     'assets/fonts/satoshi.woff2',
     'assets/fonts/inter-vietnamese-400.woff2',
@@ -123,6 +122,7 @@ test('local personal assets exist and old placeholders are gone', () => {
     'assets/avatar-placeholder.svg',
     'assets/favicon.svg',
     'assets/cover.webp',
+    'assets/sparkle.gif',
     'assets/fonts/be-vietnam-pro-normal-400-f7ac1d.woff2',
     'assets/fonts/be-vietnam-pro-normal-500-707f65.woff2',
     'assets/fonts/be-vietnam-pro-normal-600-60f605.woff2',
@@ -503,7 +503,7 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.name\s*\{[^}]*letter-spacing:\s*-0\.01em/i);
   assert.match(css, /\.name\s*\{[^}]*color:\s*#00c8ff/i);
   assert.match(css, /\.name\s*\{[^}]*0 0 16\.5px/i);
-  assert.match(css, /\.name\s*\{[^}]*url\("sparkle\.gif"\)/i);
+  assert.doesNotMatch(css, /sparkle\.gif/i);
 
   assert.match(css, /\.name-wrap\s*\{[^}]*position:\s*relative/i);
   assert.match(css, /\.name-wrap\s*\{[^}]*margin:\s*0 auto/i);
