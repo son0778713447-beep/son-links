@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 
@@ -132,6 +133,15 @@ test('local personal assets exist and old placeholders are gone', () => {
     'tools/make-ambient.mjs',
   ]) {
     assert.equal(existsSync(localFile(old)), false, `old placeholder still exists: ${old}`);
+  }
+});
+
+test('Vietnamese fallback fonts use the corrected official Inter subset', async () => {
+  const expected = '5c66f9e07e90c6d4ac4922cc68d60de26c17b1858e677fb5e603fce3952b3ff2';
+
+  for (const weight of ['400', '500', '600']) {
+    const bytes = await readFile(localFile(`assets/fonts/inter-vietnamese-${weight}.woff2`));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
   }
 });
 
