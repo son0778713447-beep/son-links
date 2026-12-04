@@ -568,6 +568,18 @@ const DISCORD_STATUSES = {
   'streaming': { className: 'is-streaming', label: 'Đang phát trực tiếp' },
 };
 
+const DISCORD_BASE_STATUSES = new Set(['online', 'idle', 'dnd', 'offline']);
+
+export function resolveDiscordStatus(data) {
+  if (!data || typeof data !== 'object') return null;
+
+  const activities = Array.isArray(data.activities) ? data.activities : [];
+  if (activities.some((activity) => activity?.type === 1)) return DISCORD_STATUSES.streaming;
+
+  const baseStatus = data.discord_status;
+  return DISCORD_BASE_STATUSES.has(baseStatus) ? DISCORD_STATUSES[baseStatus] : null;
+}
+
 export function initDiscordStatus() {
   const status = document.querySelector('[data-avatar-status]');
   if (!status) return;
@@ -610,13 +622,10 @@ export function initDiscordStatus() {
 
       const payload = await response.json();
       const data = payload && payload.success === true ? payload.data : null;
-      const baseStatus = data?.discord_status;
-      const definition = DISCORD_STATUSES[baseStatus];
-      if (!definition) throw new Error('Lanyard returned an unknown status');
+      const definition = resolveDiscordStatus(data);
+      if (!definition) throw new Error('Lanyard returned an invalid presence');
 
-      const streaming = Array.isArray(data.activities)
-        && data.activities.some((activity) => activity?.type === 1);
-      apply(streaming ? DISCORD_STATUSES.streaming : definition);
+      apply(definition);
     } catch {
       // Leave the dot hidden; never show a fake presence.
       apply(null);
@@ -679,8 +688,10 @@ function boot() {
   initViews();
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
-} else {
-  boot();
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
 }

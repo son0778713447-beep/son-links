@@ -507,7 +507,6 @@ main {
   height: 24px;
   border-radius: 50%;
   background: var(--status-ring);
-  pointer-events: none;
 }
 
 .avatar-status[hidden] {
@@ -527,7 +526,7 @@ main {
 }
 
 .avatar-status.is-idle .avatar-status-dot {
-  background: radial-gradient(circle at 72% 28%, var(--status-ring) 0 5.5px, #ffc04e 5.6px);
+  background: radial-gradient(circle at 28% 72%, var(--status-ring) 0 5.5px, #ffc04e 5.6px);
 }
 
 .avatar-status.is-dnd .avatar-status-dot {
@@ -556,7 +555,7 @@ main {
 }
 
 .avatar-status.is-offline .avatar-status-dot {
-  background: radial-gradient(circle, var(--status-ring) 0 4.5px, #84858d 4.6px 6.8px, var(--status-ring) 6.9px);
+  background: radial-gradient(circle, var(--status-ring) 0 4.5px, #84858d 4.6px);
 }
 
 .identity {

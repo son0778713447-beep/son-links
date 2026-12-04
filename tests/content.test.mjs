@@ -259,6 +259,7 @@ test('avatar carries a hidden Discord status dot shell', async () => {
   assert.match(css, /\.avatar-status\s*\{[^}]*height:\s*24px/i);
   assert.match(css, /\.avatar-status\s*\{[^}]*background:\s*var\(--status-ring\)/i);
   assert.match(css, /\.avatar-status\[hidden\]\s*\{[^}]*display:\s*none/i);
+  assert.doesNotMatch(css, /\.avatar-status\s*\{[^}]*pointer-events:\s*none/i);
   assert.match(css, /\.avatar-status-dot\s*\{[^}]*width:\s*18px/i);
   assert.match(css, /\.avatar-status-dot\s*\{[^}]*height:\s*18px/i);
   assert.match(css, /\.avatar-status-dot\s*\{[^}]*border-radius:\s*50%/i);
@@ -270,6 +271,7 @@ test('avatar carries a hidden Discord status dot shell', async () => {
   assert.match(css, /\.avatar-status\.is-offline\s+\.avatar-status-dot\s*\{[^}]*#84858d/i);
 
   // idle crescent, dnd bar, streaming play triangle, offline hollow ring
+  assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*circle at 28% 72%/i);
   assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
   assert.match(css, /\.avatar-status\.is-dnd\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
   assert.match(css, /\.avatar-status\.is-streaming\s+\.avatar-status-dot::after/i);
@@ -412,6 +414,30 @@ test('site.js polls Lanyard for live Discord presence', async () => {
   ]) {
     assert.ok(js.includes(label), `missing status label: ${label}`);
   }
+});
+
+test('resolveDiscordStatus maps presence and rejects unknown bases', async () => {
+  const { resolveDiscordStatus } = await import('../assets/site.js');
+
+  assert.equal(resolveDiscordStatus({ discord_status: 'online', activities: [] }).className, 'is-online');
+  assert.equal(resolveDiscordStatus({ discord_status: 'idle', activities: [] }).className, 'is-idle');
+  assert.equal(resolveDiscordStatus({ discord_status: 'dnd', activities: [] }).className, 'is-dnd');
+  assert.equal(resolveDiscordStatus({ discord_status: 'offline', activities: [] }).className, 'is-offline');
+  assert.equal(
+    resolveDiscordStatus({ discord_status: 'dnd', activities: [{ type: 1 }] }).className,
+    'is-streaming',
+  );
+  assert.equal(
+    resolveDiscordStatus({ discord_status: 'dnd', activities: [{ type: 1 }] }).label,
+    'Đang phát trực tiếp',
+  );
+  assert.equal(resolveDiscordStatus({ discord_status: 'constructor', activities: [] }), null);
+  assert.equal(resolveDiscordStatus({ discord_status: 'streaming', activities: [] }), null);
+  assert.equal(
+    resolveDiscordStatus({ discord_status: 'weird', activities: [{ type: 1 }] }).className,
+    'is-streaming',
+  );
+  assert.equal(resolveDiscordStatus(null), null);
 });
 
 test('styles.css reproduces the reference measurements and motion', async () => {
