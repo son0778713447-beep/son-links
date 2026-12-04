@@ -396,7 +396,16 @@ main:focus {
 }
 
 .intro-sub {
-  font-weight: 500;
+  font-size: clamp(16px, 4.2vw, 18px);
+  font-weight: 600;
+}
+
+.intro-smile {
+  display: inline-block;
+  margin-left: 0.18em;
+  font-size: 0.95em;
+  line-height: 1;
+  vertical-align: -0.08em;
 }
 
 .intro-cta {

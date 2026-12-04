@@ -167,7 +167,8 @@ test('index.html builds the profile shell and the intro gate', async () => {
   assert.match(html, /\baria-labelledby="intro-title"/i);
   assert.match(html, /\baria-describedby="intro-sub"/i);
   assert.match(html, /Hello cậu/i);
-  assert.match(html, /Chúc cậu một ngày vui vẻ/i);
+  assert.match(html, /Chúc cậu một ngày vui vẻ\s*<span class="intro-smile"[^>]*aria-hidden="true"[^>]*>😊<\/span>/i);
+  assert.match(html, /class="intro-smile"/i);
   assert.match(html, /Chạm vào bất kì để tận hưởng nhạc nhé/i);
   assert.match(html, /\bintro-wave\b/i);
   assert.match(html, /👋/);
@@ -535,6 +536,9 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.doesNotMatch(css, /\.sound\[aria-pressed="true"\]/i);
 
   assert.match(css, /\.intro\s*\{/i);
+  assert.match(css, /\.intro-sub\s*\{[^}]*font-size:\s*clamp\(16px,\s*4\.2vw,\s*18px\)/i);
+  assert.match(css, /\.intro-sub\s*\{[^}]*font-weight:\s*600/i);
+  assert.match(css, /\.intro-smile\s*\{[^}]*margin-left:\s*0\.18em/i);
 
   assert.match(css, /@media\s*\(pointer:\s*fine\)/i);
   assert.match(css, /cursor:\s*url\("cursor\.png"\)/i);
