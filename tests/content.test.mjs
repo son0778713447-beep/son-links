@@ -23,6 +23,7 @@ function socialControl(html, id) {
 
 test('profile uses Sơn identity, the personal avatar and the animated cover', () => {
   assert.equal(profile.name, 'Nguyễn Trường Sơn');
+  assert.equal(profile.discordId, '1124362061523193906');
   assert.match(profile.bio, /ĐH Nha Trang/);
   assert.match(profile.bio, /Sweetsoft/);
   assert.equal(profile.avatar, 'assets/avatar.webp');
@@ -38,7 +39,7 @@ test('socials list seven live links in order', () => {
 
   const byId = Object.fromEntries(profile.socials.map((s) => [s.id, s]));
   assert.equal(byId.facebook.url, 'https://www.facebook.com/nguyen.truong.son.33058?locale=vi_VN');
-  assert.equal(byId.discord.url, 'https://discord.com/users/656866942581473280');
+  assert.equal(byId.discord.url, `https://discord.com/users/${profile.discordId}`);
   assert.equal(byId.tiktok.url, 'https://www.tiktok.com/@son290620050');
   assert.equal(byId.zalo.url, 'https://zalo.me/0389078582');
   assert.equal(byId.steam.url, 'https://steamcommunity.com/profiles/76561199576549086');
@@ -231,6 +232,50 @@ test('index.html builds the profile shell and the intro gate', async () => {
   assert.match(seek, /\bdisabled\b/i);
 });
 
+test('avatar carries a hidden Discord status dot shell', async () => {
+  const html = await readFile(localFile('index.html'), 'utf8');
+  const css = await readFile(localFile('assets/styles.css'), 'utf8');
+
+  const avatar = html.match(/<div class="avatar">[\s\S]*?<\/div>/i)?.[0] ?? '';
+  assert.ok(avatar, 'missing avatar block');
+
+  const status = avatar.match(/<span\b[^>]*data-avatar-status[^>]*>[\s\S]*?<\/span>\s*<\/span>/i)?.[0] ?? '';
+  assert.ok(status, 'missing avatar status element');
+  assert.match(status, /\bclass="avatar-status"/i);
+  assert.match(status, /\bhidden\b/i);
+  assert.match(status, /\brole="img"/i);
+  assert.match(status, /\baria-label="[^"]+"/i);
+  assert.match(status, /class="avatar-status-dot"/i);
+  assert.match(status, /aria-hidden="true"/i);
+  assert.ok(
+    avatar.indexOf('avatar-decoration') < avatar.indexOf('data-avatar-status'),
+    'status dot comes after the decoration',
+  );
+
+  assert.match(css, /\.avatar-status\s*\{[^}]*position:\s*absolute/i);
+  assert.match(css, /\.avatar-status\s*\{[^}]*right:\s*1px/i);
+  assert.match(css, /\.avatar-status\s*\{[^}]*bottom:\s*1px/i);
+  assert.match(css, /\.avatar-status\s*\{[^}]*width:\s*24px/i);
+  assert.match(css, /\.avatar-status\s*\{[^}]*height:\s*24px/i);
+  assert.match(css, /\.avatar-status\s*\{[^}]*background:\s*var\(--status-ring\)/i);
+  assert.match(css, /\.avatar-status\[hidden\]\s*\{[^}]*display:\s*none/i);
+  assert.match(css, /\.avatar-status-dot\s*\{[^}]*width:\s*18px/i);
+  assert.match(css, /\.avatar-status-dot\s*\{[^}]*height:\s*18px/i);
+  assert.match(css, /\.avatar-status-dot\s*\{[^}]*border-radius:\s*50%/i);
+
+  assert.match(css, /\.avatar-status\.is-online\s+\.avatar-status-dot\s*\{[^}]*#45a366/i);
+  assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*#ffc04e/i);
+  assert.match(css, /\.avatar-status\.is-dnd\s+\.avatar-status-dot\s*\{[^}]*#da3e44/i);
+  assert.match(css, /\.avatar-status\.is-streaming\s+\.avatar-status-dot\s*\{[^}]*#9147ff/i);
+  assert.match(css, /\.avatar-status\.is-offline\s+\.avatar-status-dot\s*\{[^}]*#84858d/i);
+
+  // idle crescent, dnd bar, streaming play triangle, offline hollow ring
+  assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
+  assert.match(css, /\.avatar-status\.is-dnd\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
+  assert.match(css, /\.avatar-status\.is-streaming\s+\.avatar-status-dot::after/i);
+  assert.match(css, /\.avatar-status\.is-offline\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
+});
+
 test('seven social controls are live links with no pending markers', async () => {
   const html = await readFile(localFile('index.html'), 'utf8');
 
@@ -263,7 +308,7 @@ test('seven social controls are live links with no pending markers', async () =>
 
   // exact URLs on the seven controls
   assert.match(socialControl(html, 'facebook'), /href="https:\/\/www\.facebook\.com\/nguyen\.truong\.son\.33058\?locale=vi_VN"/i);
-  assert.match(socialControl(html, 'discord'), /href="https:\/\/discord\.com\/users\/656866942581473280"/i);
+  assert.match(socialControl(html, 'discord'), /href="https:\/\/discord\.com\/users\/1124362061523193906"/i);
   assert.match(socialControl(html, 'tiktok'), /href="https:\/\/www\.tiktok\.com\/@son290620050"/i);
   assert.match(socialControl(html, 'zalo'), /href="https:\/\/zalo\.me\/0389078582"/i);
   assert.match(socialControl(html, 'steam'), /href="https:\/\/steamcommunity\.com\/profiles\/76561199576549086"/i);
