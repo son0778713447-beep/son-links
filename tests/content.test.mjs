@@ -192,7 +192,10 @@ test('index.html builds the profile shell and the intro gate', async () => {
   assert.match(html, /class="avatar-photo"[^>]*alt="Ảnh đại diện của Nguyễn Trường Sơn"/i);
   assert.match(html, /class="avatar-decoration"[^>]*src="assets\/avatar-decoration\.png"/i);
   assert.match(html, /class="identity"/i);
+  assert.match(html, /class="name-wrap"/i);
   assert.match(html, /class="name"[^>]*data-profile-name/i);
+  assert.match(html, /class="name-stars"\s+aria-hidden="true"/i);
+  assert.equal((html.match(/class="name-star\b/g) ?? []).length, 20);
   assert.match(html, /class="bio"[^>]*data-profile-bio/i);
   assert.doesNotMatch(html, /class="role"/i);
   assert.match(html, /class="socials"[^>]*aria-label="[^"]+"/i);
@@ -502,6 +505,15 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /\.name\s*\{[^}]*0 0 16\.5px/i);
   assert.match(css, /\.name\s*\{[^}]*url\("sparkle\.gif"\)/i);
 
+  assert.match(css, /\.name-wrap\s*\{[^}]*position:\s*relative/i);
+  assert.match(css, /\.name-wrap\s*\{[^}]*margin:\s*0 auto/i);
+  assert.match(css, /\.name-stars\s*\{[^}]*position:\s*absolute/i);
+  assert.match(css, /\.name-stars\s*\{[^}]*pointer-events:\s*none/i);
+  assert.match(css, /\.name-star\s*\{[^}]*position:\s*absolute/i);
+  assert.match(css, /\.name-star::before\s*\{[^}]*content:\s*"✦"/i);
+  assert.match(css, /\.name-star\.dot::before\s*\{[^}]*content:\s*"·"/i);
+  assert.match(css, /@keyframes\s+name-twinkle/i);
+
   assert.match(css, /\.bio\s*\{[^}]*font-size:\s*19px/i);
   assert.match(css, /\.bio\s*\{[^}]*font-weight:\s*570/i);
   assert.match(css, /\.bio\s*\{[^}]*line-height:\s*26px/i);
@@ -553,6 +565,10 @@ test('styles.css reproduces the reference measurements and motion', async () => 
   assert.match(css, /@media\s*\(pointer:\s*fine\)/i);
   assert.match(css, /cursor:\s*url\("cursor\.png"\)/i);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/i);
+  const reducedStart = css.indexOf('@media (prefers-reduced-motion: reduce)');
+  const reduced = css.slice(reducedStart);
+  assert.match(reduced, /\.name-star\s*\{[^}]*animation:\s*none/i);
+  assert.match(reduced, /\.name-star\s*\{[^}]*opacity:\s*0/i);
   assert.match(css, /\.backdrop-video\s*\{[^}]*display:\s*none/i);
   assert.match(css, /:focus-visible/i);
   assert.match(css, /@media\s*\(max-width:\s*640px\)/i);

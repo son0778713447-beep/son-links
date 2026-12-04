@@ -571,11 +571,76 @@ main {
   margin-top: 7px;
 }
 
-.name {
-  display: block;
+.name-wrap {
+  position: relative;
   width: fit-content;
   max-width: 100%;
   margin: 0 auto;
+}
+
+.name-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.name-star {
+  position: absolute;
+  color: #effeff;
+  line-height: 1;
+  text-shadow: 0 0 8px #8df1ff, 0 0 18px rgba(0, 200, 255, 0.7);
+  opacity: 0;
+  animation: name-twinkle var(--dur, 5.6s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  pointer-events: none;
+}
+
+.name-star::before {
+  content: "✦";
+}
+
+.name-star.dot::before {
+  content: "·";
+}
+
+.n1  { left: -0.34em; top: -0.14em; font-size: 17px; --delay: 0.1s; --dur: 5.4s; }
+.n2  { left: 0.1em;  top: -0.4em;  font-size: 9px;  --delay: 1.2s; --dur: 5.9s; }
+.n3  { left: 0.95em; top: -0.46em; font-size: 11px; --delay: 2.4s; --dur: 5.2s; }
+.n4  { left: 1.95em; top: -0.36em; font-size: 8px;  --delay: 3.6s; --dur: 6.4s; }
+.n5  { left: 3.05em; top: -0.44em; font-size: 13px; --delay: 4.7s; --dur: 5.7s; }
+.n6  { left: 4.25em; top: -0.34em; font-size: 9px;  --delay: 5.8s; --dur: 5.1s; }
+.n7  { right: 1.6em; top: -0.47em; font-size: 15px; --delay: 0.7s; --dur: 6.2s; }
+.n8  { right: 0.55em; top: -0.32em; font-size: 8px; --delay: 2.0s; --dur: 5.5s; }
+.n9  { right: -0.28em; top: 0.02em; font-size: 16px; --delay: 2.9s; --dur: 5.8s; }
+.n10 { right: 0.95em; top: 0.1em;   font-size: 8px; --delay: 4.0s; --dur: 6.0s; }
+.n11 { right: 2.45em; top: -0.08em; font-size: 10px; --delay: 5.2s; --dur: 5.3s; }
+.n12 { left: 0.4em;  bottom: -0.3em; font-size: 12px; --delay: 1.7s; --dur: 6.1s; }
+.n13 { left: 1.7em;  bottom: -0.36em; font-size: 8px; --delay: 3.1s; --dur: 5.6s; }
+.n14 { left: 3.05em; bottom: -0.3em; font-size: 14px; --delay: 4.4s; --dur: 6.3s; }
+.n15 { right: 1.15em; bottom: -0.24em; font-size: 9px; --delay: 5.5s; --dur: 5.4s; }
+.n16 { left: -0.48em; top: 0.2em;  font-size: 10px; --delay: 2.6s; --dur: 6.0s; }
+.n17 { right: -0.5em; top: 0.16em; font-size: 9px;  --delay: 1.0s; --dur: 5.5s; }
+.n18 { left: 1.2em;  top: -0.56em; font-size: 8px;  --delay: 3.9s; --dur: 6.2s; }
+.n19 { right: 1.95em; bottom: -0.44em; font-size: 9px; --delay: 4.9s; --dur: 5.8s; }
+.n20 { left: 3.8em;  top: -0.12em; font-size: 7px;  --delay: 0.4s; --dur: 5.2s; }
+
+@keyframes name-twinkle {
+  0%,
+  52%,
+  100% {
+    opacity: 0;
+    transform: scale(0.35) rotate(0deg);
+  }
+
+  60%,
+  86% {
+    opacity: 1;
+    transform: scale(1) rotate(18deg);
+  }
+}
+
+.name {
+  display: block;
   font-family: "Satoshi VN", "Satoshi", "Segoe UI", system-ui, sans-serif;
   font-size: clamp(27px, 8.4vw, 39.5px);
   font-weight: 600;
@@ -1023,5 +1088,10 @@ main {
   .name {
     background-image: none;
     text-shadow: 0 0 16.5px var(--accent);
+  }
+
+  .name-star {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
