@@ -556,6 +556,84 @@ export function initMotionPreference() {
   }
 }
 
+const DISCORD_POLL_MS = 30000;
+const DISCORD_TIMEOUT_MS = 5000;
+const DISCORD_URL = `https://api.lanyard.rest/v1/users/${profile.discordId}`;
+
+const DISCORD_STATUSES = {
+  'online': { className: 'is-online', label: 'Đang hoạt động' },
+  'idle': { className: 'is-idle', label: 'Đang chờ' },
+  'dnd': { className: 'is-dnd', label: 'Không làm phiền' },
+  'offline': { className: 'is-offline', label: 'Ngoại tuyến' },
+  'streaming': { className: 'is-streaming', label: 'Đang phát trực tiếp' },
+};
+
+export function initDiscordStatus() {
+  const status = document.querySelector('[data-avatar-status]');
+  if (!status) return;
+
+  const classNames = Object.values(DISCORD_STATUSES).map((value) => value.className);
+  let inFlight = false;
+
+  function apply(state) {
+    for (const className of classNames) {
+      status.classList.toggle(className, state ? state.className === className : false);
+    }
+
+    if (!state) {
+      status.hidden = true;
+      status.removeAttribute('title');
+      status.setAttribute('aria-label', 'Đang cập nhật trạng thái Discord');
+      return;
+    }
+
+    status.hidden = false;
+    const label = `Discord: ${state.label}`;
+    status.setAttribute('aria-label', label);
+    status.setAttribute('title', label);
+  }
+
+  async function refresh() {
+    if (inFlight || document.visibilityState === 'hidden') return;
+    inFlight = true;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), DISCORD_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(DISCORD_URL, {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Lanyard responded ${response.status}`);
+
+      const payload = await response.json();
+      const data = payload && payload.success === true ? payload.data : null;
+      const baseStatus = data?.discord_status;
+      const definition = DISCORD_STATUSES[baseStatus];
+      if (!definition) throw new Error('Lanyard returned an unknown status');
+
+      const streaming = Array.isArray(data.activities)
+        && data.activities.some((activity) => activity?.type === 1);
+      apply(streaming ? DISCORD_STATUSES.streaming : definition);
+    } catch {
+      // Leave the dot hidden; never show a fake presence.
+      apply(null);
+    } finally {
+      clearTimeout(timeout);
+      inFlight = false;
+    }
+  }
+
+  apply(null);
+  refresh();
+  setInterval(refresh, DISCORD_POLL_MS);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refresh();
+  });
+}
+
 const VIEWS_URL = 'https://abacus.jasoncameron.dev/hit/son-links-nts/visits-2026';
 const VIEWS_TIMEOUT_MS = 5000;
 
@@ -597,6 +675,7 @@ function boot() {
   initProfile();
   initAudio();
   initMotionPreference();
+  initDiscordStatus();
   initViews();
 }
 

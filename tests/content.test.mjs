@@ -386,6 +386,34 @@ test('view counter wires Abacus with graceful hidden fallback', async () => {
   assert.match(css, /\.meta-left\s*\{[^}]*gap:\s*7px/i);
 });
 
+test('site.js polls Lanyard for live Discord presence', async () => {
+  const js = await readFile(localFile('assets/site.js'), 'utf8');
+
+  assert.match(js, /export\s+(?:async\s+)?function\s+initDiscordStatus\s*\(/);
+  assert.match(js, /function boot\(\)[\s\S]*?\binitDiscordStatus\(\)/);
+  assert.match(js, /https:\/\/api\.lanyard\.rest\/v1\/users\/\$\{profile\.discordId\}/);
+  assert.match(js, /DISCORD_POLL_MS\s*=\s*30000/);
+  assert.match(js, /setInterval\(/);
+  assert.match(js, /visibilitychange/);
+  assert.match(js, /visibilityState\s*===\s*['"]hidden['"]/);
+  assert.match(js, /\[data-avatar-status\]/);
+  assert.match(js, /AbortController/);
+  assert.match(js, /activities[\s\S]*?type\s*===\s*1/);
+
+  for (const status of ['online', 'idle', 'dnd', 'offline']) {
+    assert.match(js, new RegExp(`['"]${status}['"]`));
+  }
+  for (const label of [
+    'Đang hoạt động',
+    'Đang chờ',
+    'Không làm phiền',
+    'Đang phát trực tiếp',
+    'Ngoại tuyến',
+  ]) {
+    assert.ok(js.includes(label), `missing status label: ${label}`);
+  }
+});
+
 test('styles.css reproduces the reference measurements and motion', async () => {
   const css = await readFile(localFile('assets/styles.css'), 'utf8');
 
