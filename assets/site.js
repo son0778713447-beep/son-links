@@ -556,6 +556,53 @@ export function initMotionPreference() {
   }
 }
 
+const TRAIL_INTERVAL = 45;
+const TRAIL_MAX = 24;
+const TRAIL_JITTER = 9;
+const TRAIL_MIN_SIZE = 6;
+const TRAIL_MAX_SIZE = 13;
+
+export function initCursorTrail() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (motion.matches) return;
+
+  let layer = document.querySelector('.cursor-trail');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'cursor-trail';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+  }
+
+  let last = 0;
+
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      if (event.pointerType !== 'mouse') return;
+      if (motion.matches) return;
+
+      const now = performance.now();
+      if (now - last < TRAIL_INTERVAL) return;
+      last = now;
+
+      if (layer.childElementCount >= TRAIL_MAX) layer.firstElementChild?.remove();
+
+      const star = document.createElement('span');
+      star.className = 'cursor-trail-star';
+      star.textContent = Math.random() > 0.4 ? '✦' : '✧';
+      star.style.left = `${event.clientX + (Math.random() * TRAIL_JITTER * 2 - TRAIL_JITTER)}px`;
+      star.style.top = `${event.clientY + (Math.random() * TRAIL_JITTER * 2 - TRAIL_JITTER)}px`;
+      star.style.fontSize = `${TRAIL_MIN_SIZE + Math.random() * (TRAIL_MAX_SIZE - TRAIL_MIN_SIZE)}px`;
+      layer.append(star);
+      star.addEventListener('animationend', () => star.remove(), { once: true });
+    },
+    { passive: true },
+  );
+}
+
 const DISCORD_POLL_MS = 30000;
 const DISCORD_TIMEOUT_MS = 5000;
 const DISCORD_URL = `https://api.lanyard.rest/v1/users/${profile.discordId}`;
@@ -684,6 +731,7 @@ function boot() {
   initProfile();
   initAudio();
   initMotionPreference();
+  initCursorTrail();
   initDiscordStatus();
   initViews();
 }

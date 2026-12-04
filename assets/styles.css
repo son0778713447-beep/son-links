@@ -1045,6 +1045,37 @@ main {
   }
 }
 
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-trail-star {
+  position: absolute;
+  color: #effeff;
+  line-height: 1;
+  text-shadow: 0 0 6px #8ff4ff, 0 0 14px rgba(0, 200, 255, 0.75);
+  transform: translate(-50%, -50%);
+  animation: cursor-trail-fade 750ms ease-out forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+@keyframes cursor-trail-fade {
+  from {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(-10px) scale(0.25) rotate(24deg);
+  }
+}
+
 @media (pointer: fine) {
   body,
   a,
@@ -1093,5 +1124,9 @@ main {
   .name-star {
     animation: none !important;
     opacity: 0 !important;
+  }
+
+  .cursor-trail {
+    display: none;
   }
 }

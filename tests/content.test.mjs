@@ -651,6 +651,33 @@ test('audio media errors skip the broken track with a bounded pass', async () =>
   assert.match(js, /if\s*\(isAutoplayBlocked\(error\)\)\s*armAutoplayUnlock\(\)/);
 });
 
+test('site.js adds a fine-pointer star trail behind the cursor', async () => {
+  const js = await readFile(localFile('assets/site.js'), 'utf8');
+  const css = await readFile(localFile('assets/styles.css'), 'utf8');
+
+  assert.match(js, /export\s+function\s+initCursorTrail\s*\(/);
+  const bootBody = js.match(/function boot\(\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(bootBody, /initCursorTrail\(\)/);
+  assert.match(js, /pointerType\s*!==\s*['"]mouse['"]/);
+  assert.match(js, /matchMedia\(['"]\(prefers-reduced-motion: reduce\)['"]\)/i);
+  assert.match(js, /TRAIL_INTERVAL\s*=\s*45/);
+  assert.match(js, /TRAIL_MAX\s*=\s*24/);
+  assert.match(js, /cursor-trail-star/);
+  assert.match(js, /animationend/);
+  assert.match(js, /setAttribute\(['"]aria-hidden['"],\s*['"]true['"]\)/);
+
+  assert.match(css, /\.cursor-trail\s*\{[^}]*position:\s*fixed/i);
+  assert.match(css, /\.cursor-trail\s*\{[^}]*inset:\s*0/i);
+  assert.match(css, /\.cursor-trail\s*\{[^}]*z-index:\s*9000/i);
+  assert.match(css, /\.cursor-trail\s*\{[^}]*pointer-events:\s*none/i);
+  assert.match(css, /\.cursor-trail\s*\{[^}]*overflow:\s*hidden/i);
+  assert.match(css, /\.cursor-trail-star\s*\{[^}]*animation:\s*cursor-trail-fade\s+750ms/i);
+  assert.match(css, /@keyframes\s+cursor-trail-fade/i);
+
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.cursor-trail\s*\{[^}]*display:\s*none/i);
+});
+
 test('server and package support the clone assets', async () => {
   const server = await readFile(localFile('tools/serve.mjs'), 'utf8');
   assert.match(server, /\.webp['"]?\s*,\s*['"]image\/webp/i);
