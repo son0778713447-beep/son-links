@@ -271,7 +271,7 @@ test('avatar carries a hidden Discord status dot shell', async () => {
   assert.match(css, /\.avatar-status\.is-offline\s+\.avatar-status-dot\s*\{[^}]*#84858d/i);
 
   // idle crescent, dnd bar, streaming play triangle, offline hollow ring
-  assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*circle at 28% 72%/i);
+  assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*circle at 28% 28%/i);
   assert.match(css, /\.avatar-status\.is-idle\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
   assert.match(css, /\.avatar-status\.is-dnd\s+\.avatar-status-dot\s*\{[^}]*var\(--status-ring\)/i);
   assert.match(css, /\.avatar-status\.is-streaming\s+\.avatar-status-dot::after/i);

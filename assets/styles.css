@@ -526,7 +526,7 @@ main {
 }
 
 .avatar-status.is-idle .avatar-status-dot {
-  background: radial-gradient(circle at 28% 72%, var(--status-ring) 0 5.5px, #ffc04e 5.6px);
+  background: radial-gradient(circle at 28% 28%, var(--status-ring) 0 5.5px, #ffc04e 5.6px);
 }
 
 .avatar-status.is-dnd .avatar-status-dot {
